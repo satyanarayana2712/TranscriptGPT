@@ -8,8 +8,14 @@ from functools import lru_cache
 from urllib.parse import urlparse, parse_qs
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
-from flask_cors import CORS
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel
+import logging
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 # YouTube transcript extractor
 from youtube_transcript_api import (
@@ -71,11 +77,31 @@ GEMINI_MODEL = PRIMARY_GEMINI_MODEL
 
 
 # --------------------------------------------------
-# 2. FLASK APPLICATION & GLOBAL STATE
+# 2. FASTAPI APPLICATION & GLOBAL STATE
 # --------------------------------------------------
 
-app = Flask(__name__)
-CORS(app)
+app = FastAPI(
+    title="YouTube Transcript RAG Q&A Assistant",
+    description="Extract YouTube transcripts, index into FAISS with Gemini embeddings, and ask timestamped Q&A.",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class LoadVideoRequest(BaseModel):
+    url: str = ""
+
+
+class AskRequest(BaseModel):
+    query: str = ""
+    url: str = ""
 
 ACTIVE_STATE = {
     "video_id": None,
@@ -711,22 +737,21 @@ def final_result(query: str, video_url: str = None) -> str:
 
 
 # --------------------------------------------------
-# 13. FLASK ROUTES
+# 13. FASTAPI ROUTES
 # --------------------------------------------------
 
-@app.route("/", methods=["GET"])
+@app.get("/", include_in_schema=False)
 def index():
-    return render_template("index.html")
+    return FileResponse(BASE_DIR / "templates" / "index.html")
 
 
-@app.route("/load_video", methods=["POST"])
-def load_video_endpoint():
+@app.post("/load_video")
+def load_video_endpoint(payload: LoadVideoRequest):
     """Extract YouTube transcript and build FAISS vector database."""
-    data = request.get_json(silent=True) or {}
-    url = str(data.get("url", "")).strip()
+    url = payload.url.strip()
 
     if not url:
-        return jsonify({"error": "Please provide a YouTube video URL."}), 400
+        return JSONResponse({"error": "Please provide a YouTube video URL."}, status_code=400)
 
     start_time = time.perf_counter()
 
@@ -734,7 +759,7 @@ def load_video_endpoint():
         state = load_or_switch_video(url)
         elapsed = time.perf_counter() - start_time
 
-        return jsonify({
+        return {
             "status": "ok",
             "message": "YouTube transcript extracted and indexed successfully.",
             "video_id": state["video_id"],
@@ -744,23 +769,21 @@ def load_video_endpoint():
             "snippets_count": state["snippets_count"],
             "preview": state["preview"],
             "load_time_seconds": round(elapsed, 2),
-        })
+        }
 
     except Exception as exc:
-        app.logger.exception("Failed to load YouTube video transcript")
-        return jsonify({"error": str(exc)}), 400
+        logger.exception("Failed to load YouTube video transcript")
+        return JSONResponse({"error": str(exc)}, status_code=400)
 
 
-@app.route("/ask", methods=["POST"])
-def ask():
+@app.post("/ask")
+def ask(payload: AskRequest):
     """Answer question about YouTube transcript."""
-    data = request.get_json(silent=True) or {}
-
-    query = str(data.get("query", "")).strip()
-    url = str(data.get("url", "")).strip()
+    query = payload.query.strip()
+    url = payload.url.strip()
 
     if not query:
-        return jsonify({"error": "Please enter a question."}), 400
+        return JSONResponse({"error": "Please enter a question."}, status_code=400)
 
     start_time = time.perf_counter()
 
@@ -772,31 +795,37 @@ def ask():
 
     except Exception as exc:
         err_msg = str(exc)
-        app.logger.exception("RAG question request failed")
+        logger.exception("RAG question request failed")
         if "503" in err_msg or "high demand" in err_msg.lower():
-            return jsonify({
-                "error": "Google Gemini servers are temporarily experiencing high demand (503). Retries were attempted; please try submitting your question again in a moment."
-            }), 503
+            return JSONResponse(
+                {
+                    "error": "Google Gemini servers are temporarily experiencing high demand (503). Retries were attempted; please try submitting your question again in a moment."
+                },
+                status_code=503,
+            )
         elif "429" in err_msg or "quota" in err_msg.lower():
-            return jsonify({
-                "error": "Gemini API free tier request quota temporarily reached. Please wait a moment or try again later."
-            }), 429
-        return jsonify({"error": err_msg}), 500
+            return JSONResponse(
+                {
+                    "error": "Gemini API free tier request quota temporarily reached. Please wait a moment or try again later."
+                },
+                status_code=429,
+            )
+        return JSONResponse({"error": err_msg}, status_code=500)
 
     elapsed = time.perf_counter() - start_time
 
-    return jsonify({
+    return {
         "result": answer,
         "response_time_seconds": round(elapsed, 2),
         "video_id": ACTIVE_STATE.get("video_id"),
-    })
+    }
 
 
-@app.route("/health", methods=["GET"])
+@app.get("/health")
 def health():
-    return jsonify({
+    return {
         "status": "ok",
-        "message": "YouTube Transcript QA Flask API is running.",
+        "message": "YouTube Transcript QA FastAPI server is running.",
         "active_video": ACTIVE_STATE.get("video_id"),
         "llm": f"Google Gemini ({GEMINI_MODEL})",
         "embedding_model": EMBEDDING_MODEL,
@@ -806,26 +835,26 @@ def health():
             "retriever_k": RETRIEVER_K,
             "max_output_tokens": MAX_OUTPUT_TOKENS,
             "search_type": "MMR",
-        }
-    })
+        },
+    }
 
 
-@app.route("/rebuild", methods=["POST"])
+@app.post("/rebuild")
 def rebuild():
     """Rebuild FAISS index with optimized parameters for active video."""
     video_id = ACTIVE_STATE.get("video_id")
 
     if not video_id:
-        # Check if there is any cached transcript in transcripts folder
         cached_transcripts = list(TRANSCRIPTS_PATH.glob("*.txt"))
         if cached_transcripts:
             video_id = cached_transcripts[0].stem
             ACTIVE_STATE["video_id"] = video_id
 
     if not video_id:
-        return jsonify({
-            "error": "No active video to rebuild. Please load a YouTube video first."
-        }), 400
+        return JSONResponse(
+            {"error": "No active video to rebuild. Please load a YouTube video first."},
+            status_code=400,
+        )
 
     try:
         video_db_path = VECTORSTORE_DIR / f"faiss_{video_id}"
@@ -837,21 +866,23 @@ def rebuild():
         ACTIVE_STATE["chain"] = build_rag_chain(db)
         ACTIVE_STATE["chunks_count"] = chunks
 
-        return jsonify({
+        return {
             "status": "ok",
             "message": f"Vector database rebuilt successfully with optimized parameters for video {video_id} ({chunks} chunks).",
-        })
+        }
 
     except Exception as exc:
-        app.logger.exception("Vector database rebuild failed")
-        return jsonify({"error": str(exc)}), 500
+        logger.exception("Vector database rebuild failed")
+        return JSONResponse({"error": str(exc)}, status_code=500)
 
 
 # --------------------------------------------------
-# 14. RUN FLASK APPLICATION
+# 14. RUN FASTAPI APPLICATION
 # --------------------------------------------------
 
 if __name__ == "__main__":
+    import uvicorn
+
     DATA_PATH.mkdir(parents=True, exist_ok=True)
     TRANSCRIPTS_PATH.mkdir(parents=True, exist_ok=True)
     VECTORSTORE_DIR.mkdir(parents=True, exist_ok=True)
@@ -867,8 +898,9 @@ if __name__ == "__main__":
     print("Vector Database: FAISS")
     print("===========================================\n")
 
-    app.run(
+    uvicorn.run(
+        "main:app",
         host="0.0.0.0",
         port=int(os.getenv("PORT", 8089)),
-        debug=os.getenv("FLASK_DEBUG", "false").lower() == "true",
+        reload=os.getenv("FASTAPI_RELOAD", "false").lower() == "true",
     )

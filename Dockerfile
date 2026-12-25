@@ -15,5 +15,4 @@ RUN mkdir -p data/transcripts vectorstore
 
 EXPOSE 10000
 
-# Single worker keeps RAM low on free tier and shares ACTIVE_STATE / QUERY_CACHE
-CMD ["sh", "-c", "gunicorn main:app --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 180"]
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-10000}"]
