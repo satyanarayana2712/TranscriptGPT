@@ -1,0 +1,1347 @@
+[00:00] welcome back aliens my name is D ready
+[00:02] and in this video we'll talk about
+[00:03] hibernate now if you go to the website
+[00:05] of hibernate it says hibernate
+[00:08] everything data that's right so anybody
+[00:10] want to work with data we use hibernate
+[00:12] but hold on we have not talked about the
+[00:14] language we have not talked about the
+[00:15] framework we are going to use this see
+[00:17] when you talk about the Enterprise
+[00:19] application if you want to build a
+[00:21] worldclass Enterprise application and
+[00:24] most of the companies are using Java
+[00:26] there and specifically if you talk about
+[00:28] a framework the framework is called a
+[00:30] spring framework and inside spring we
+[00:33] have multiple modules to work with and
+[00:35] of course if you want to build
+[00:36] application now the first thing which
+[00:38] should come to your mind is spring of
+[00:40] course right and in Spring it provides
+[00:43] you different projects in fact there is
+[00:45] one of the project for data as well
+[00:48] which is called Spring data jpa okay and
+[00:52] it simplifies the way you store data in
+[00:55] database but even the spring data jpa
+[00:58] behind the scene works with hibernate so
+[01:01] if you know hibernate well it will help
+[01:04] you to understand spring data jpa in a
+[01:07] good way now coming back to hybernate
+[01:09] here it says everything data now
+[01:11] whenever you want to work with data of
+[01:13] course you store this data in the
+[01:14] database and specifically we talk about
+[01:17] the relational databases let's say myql
+[01:19] po Grace Oracle or whichever your
+[01:22] favorite dbms is and let me know in the
+[01:25] comments which is your favorite dbms at
+[01:28] this point mine is pogress I was very
+[01:30] happy with myql but I look at looking at
+[01:33] postgis it looks good so yeah so we are
+[01:36] going to use postgis here otherwise you
+[01:37] can also use H2 if you want to keep it
+[01:39] in in memory but yeah whenever you want
+[01:42] to work with dbms and if you have a Java
+[01:44] application so the way you work with
+[01:46] your Java and database we use something
+[01:49] called jdbc which is Java database
+[01:51] connectivity and database in this side
+[01:54] I'm talking about is rdbms okay now the
+[01:57] problem with jdb is of course it's a
+[01:58] great thing but the problem with jdbc is
+[02:01] whenever you want to store data see by
+[02:03] default in the Java world we store data
+[02:05] in the object so let's say if you have
+[02:07] an object of student which has different
+[02:09] properties let's say a role number or a
+[02:11] name or a age basically you store that
+[02:14] in the object format so you will create
+[02:16] the object of a student then you will
+[02:17] assign all the values now you have these
+[02:19] values in the object but if you want to
+[02:21] store that in database what we normally
+[02:23] do is we first of all write a query in
+[02:27] jdbc let's say we are using prepared
+[02:28] statement here and then you write a
+[02:30] query in which you put question marks so
+[02:33] that you will replace this question
+[02:34] marks later right in the next line you
+[02:36] will say okay the first question mark
+[02:38] means the role number the second
+[02:39] question mark means the name the third
+[02:41] question mark means the age or marks so
+[02:43] what we are doing here is manually we
+[02:46] are fetching data from the object and
+[02:48] putting that in the statement and then
+[02:50] we are going to execute it it works but
+[02:52] the problem is when you are building
+[02:54] huge applications we have multiple
+[02:56] entities to work with multiple object to
+[02:58] work with multiple operations involved
+[03:01] and doing those things manually yes you
+[03:03] can do it I know we are super humans or
+[03:06] we are aliens we can do that but using a
+[03:08] tool here which will simply say Hey you
+[03:11] know I'm a tool here you give me the
+[03:13] object it is my job to store that in
+[03:16] database you don't even have to write an
+[03:18] SQL query you don't have to get the
+[03:21] values from the object I will do it for
+[03:23] you you don't have to WR SQL quties I
+[03:25] will do it for you and you simply say
+[03:27] save if you want to get the data says
+[03:29] get if you want to update data say
+[03:31] update I will do it everything for you I
+[03:34] mean sounds like a genie here but that's
+[03:37] o RM for you I know you are thinking
+[03:39] that's hybernate for you but no that's
+[03:40] om for you this is the concept of omm
+[03:43] tools which is stands for object
+[03:45] relational mapping and hibernate is a om
+[03:49] tool but hold on they say hibernate
+[03:52] everything data they're also mentioning
+[03:54] more than an omm so that means hynet
+[03:56] provides you different features like
+[03:57] search validator uh react but in this
+[04:00] video we're going to focus only on the
+[04:02] hibernate omm now hibernate got
+[04:05] different versions currently this
+[04:06] hibernate 6 which is running depending
+[04:08] upon when you're watching this uh we
+[04:10] also got the beta version of 7 but we
+[04:12] are not going to use the beta version of
+[04:13] 7 because it's unstable and they don't
+[04:16] have lot of updates in seven yes there's
+[04:18] one of the update of data repositories
+[04:20] but anyway in future you're going to
+[04:22] work with spring you're going to work
+[04:23] with jpa and by default you're going to
+[04:25] use that so it makes sense to understand
+[04:28] the orm here and and then you can
+[04:30] implement this when you talk about the
+[04:31] jpa okay so how do we use it now first
+[04:34] of all hibernate is a tool and if you
+[04:37] want to embed this in your project you
+[04:38] need uh a MAV project of course you can
+[04:41] also use some other build tool if you
+[04:42] want like we got griddle and then there
+[04:45] are other options but we are going to
+[04:46] use mavin so you need a mavin project
+[04:48] instead of talking much about this let's
+[04:50] get to the code so what we're going to
+[04:51] do is we'll build a simple project I'm
+[04:53] nothing nothing very fancy just to
+[04:55] understand the concepts and we are going
+[04:57] to do that in the intellig idea you can
+[04:59] use any IDE you want Eclipse net beans
+[05:02] if you're still using it vs code you
+[05:04] just have to create a mavin project so
+[05:06] whenever you create a m project you can
+[05:08] open that in any ID and you can
+[05:10] basically run it so I'm using in G idea
+[05:12] and you don't need the ultimate version
+[05:14] for this this is the community version
+[05:16] which we're using here and in this I'm
+[05:18] going to create a new project so I will
+[05:20] click here and creating a new project I
+[05:22] will name this as hibernate demo and the
+[05:26] build system is the mavin okay so you
+[05:29] can use great that's your choice and the
+[05:31] version of Oracle in my machine is 23 so
+[05:33] I will just stick to it uh it's good to
+[05:35] use the LTS version so 21 is the LTS
+[05:39] version you can use that nothing Advan
+[05:41] click on create this will give you the
+[05:44] project uh before I do anything the
+[05:46] first thing I always do is run the
+[05:48] project to check if things are working
+[05:50] out so in the MAV first of all let me
+[05:52] see things are looking good there's no
+[05:54] red marks here normally you do get some
+[05:56] red marks if you have some issue with
+[05:57] the IDE or the internet connection but
+[06:00] the plugins are available repositories
+[06:02] are available okay looks good here
+[06:04] anyway we do we have not added any
+[06:05] dependencies here so nothing to worry
+[06:08] about but let me go to the Java file by
+[06:10] default it will give you the debugger
+[06:11] here assigned and it is writing some
+[06:13] code just to check if things are working
+[06:16] out or not I will just run this and yeah
+[06:18] it works you can see some weird output
+[06:20] here uh that's one to5 using a loop
+[06:23] makes sense but I don't need these
+[06:25] things and no extra stuff I think it
+[06:29] will go automatically so to remove some
+[06:31] extra brackets okay looks good now let
+[06:34] me just run this again cool no no output
+[06:36] so empty so that's the empty project now
+[06:39] how do you use the omm here or the
+[06:42] hibernate now basically what we want to
+[06:45] achieve so when I mentioned about you
+[06:47] got an object where you have data and
+[06:48] you want to store it of course you need
+[06:50] that object and to create the object you
+[06:52] need a class right uh but we'll do that
+[06:55] in sometime but imagine okay this is
+[06:56] more about imagination you got a class
+[06:58] you got the object and now you want to
+[07:00] save it so let's say I'm talking to
+[07:01] hypernet I'm saying a hynet this is my
+[07:04] object save it the hynet will say okay
+[07:08] done okay that's what I'm expecting here
+[07:11] but in this project nowhere we have
+[07:13] hibernate apart from the project name
+[07:15] but generally if we talk about this
+[07:17] project there's nowhere we are talking
+[07:18] about hibernate okay how do you add the
+[07:21] hibernate dependencies because if you
+[07:23] look at the external dependencies here
+[07:24] nowhere we got hypernet okay so how do
+[07:27] we add dependencies it's very simple in
+[07:29] the mavin file if you're using gridle
+[07:31] you can just do that in gdle fashion uh
+[07:33] we have to add the dependencies tag and
+[07:36] in this you have to add dependencies now
+[07:38] which dependency see first of all yes we
+[07:40] are going to use hibernate but also we
+[07:43] are using the postgress database and in
+[07:47] your machine you need some dbms to work
+[07:50] with or our dbms to work with so you can
+[07:52] use P mascle Oracle that's your choice
+[07:54] I'm using pogress and in this machine I
+[07:56] already have pois I already have PG
+[07:58] admin and and uh anyway even if you code
+[08:01] with mySQL only one or two line will
+[08:02] change otherwise things will remain same
+[08:04] the code the Java code will not change
+[08:06] the property files will change Okay Okay
+[08:08] cool so here if you can see I have a
+[08:11] database ready which is telescope in
+[08:13] this database if if you look at the
+[08:15] tables it's empty so I don't have any
+[08:17] tables here I will just refresh once to
+[08:19] see there's no tables and I want to use
+[08:22] this database okay so I will go back to
+[08:24] my ID here and I want to add the
+[08:27] dependency for the postgress I want want
+[08:29] to add dependency for hibernate as well
+[08:31] now from where you will get this of
+[08:33] course you can type it by yourself if
+[08:35] you remember it or I will go to this
+[08:38] famous website for the repositories
+[08:40] which is MAV repository and here the
+[08:42] first thing I want to search is pogress
+[08:45] and that's the PO driver click on this
+[08:48] and make sure that you don't click on
+[08:49] this because this is relocated to here
+[08:51] so use
+[08:53] this and the latest version is
+[08:57] 42.75 but I prefer to use use the second
+[08:59] lar version which is more stable and if
+[09:02] you if you go to the old one they have
+[09:04] there are some vulnerabilities and maybe
+[09:06] when you are watching this video after
+[09:07] some time maybe the version which I'm
+[09:09] using it might have some V abilities but
+[09:11] that's how the uh repositories are so
+[09:14] click on this and whichever stable
+[09:16] version at that point you can use it
+[09:17] just copy this go back here and paste I
+[09:20] will remove this extra ad from here and
+[09:23] let's talk about the hibernate so this
+[09:25] is one dependency we have added next is
+[09:27] hibernate go back there search for
+[09:29] hibernate and the old one is here this
+[09:32] is relocated to this location now and if
+[09:35] you have seen my old videos of hibernate
+[09:37] I was using this one but now let's go to
+[09:41] this one which is the new one and if you
+[09:44] see the version starts from six here so
+[09:48] from six they have updated it and six
+[09:49] came in 2018 the first one alpha 1 it
+[09:53] took took them some time to release the
+[09:55] final version four years okay because
+[09:58] there was a big change in six okay seven
+[10:00] is not a major one but you can use it
+[10:03] now the problem with seven is it's beta
+[10:05] of course you can use it and let me try
+[10:07] to use it and let's see if you fa some
+[10:09] face some issues I will go back to six
+[10:11] let's use beta and keep it here we're
+[10:13] not going to use any features of seven
+[10:15] there are some minor changes and six
+[10:17] works so update and you can see if I go
+[10:21] down here so we got hibernate there
+[10:23] should be somewhere pogis and we got
+[10:25] pogis here I'm looking for the code
+[10:28] because when you get this six version
+[10:30] you get the code let me just try with
+[10:32] six let's see what happens with six I'll
+[10:34] go with
+[10:37] 6.6.4 and replace this and there's a add
+[10:40] as well here save
+[10:43] reload
+[10:45] okay yeah so you can see with six we are
+[10:47] getting the code but I'm not sure if
+[10:49] seven they have made some changes in the
+[10:50] library models itself uh they're making
+[10:53] it more modular is it is that the case
+[10:56] let me go with seven again
+[11:00] let's say as I mentioned if seven
+[11:01] doesn't work we'll go back to
+[11:03] 6.6.4 and now there's no
+[11:07] error and you can see okay now it is
+[11:09] saying code maybe there's some issue
+[11:11] with the ID or I was not able to see
+[11:13] that let me know in the comments if you
+[11:15] saw that okay so that's the thing so we
+[11:18] have added these dependencies that's the
+[11:20] first step we have to do the next step
+[11:21] is let's create those classes and by
+[11:24] default the package name is oj. example
+[11:28] we should change it
+[11:31] so I will say com. telescope time for
+[11:33] promotion okay that's the package or
+[11:35] package we don't need anymore so I will
+[11:38] simply delete it and in this let's
+[11:41] create those classes Now to create those
+[11:43] classes let's right click on the package
+[11:45] and here the first class I want to
+[11:46] create is the student itself in fact why
+[11:49] two classes we only did one more class
+[11:51] so let's say student or you can say
+[11:52] anything let's let's stick to alien
+[11:54] because that's what I love uh Alien
+[11:56] simply means programmers that's for me
+[11:58] okay now in this class class I need
+[11:59] certain details of the aliens so
+[12:01] basically I need and looks like my AI is
+[12:05] enabled so it's a private int a ID then
+[12:09] private string a
+[12:11] name and private string Tech of course
+[12:16] right every developer has some
+[12:18] technology which is their favorite so we
+[12:20] got these three details here and for
+[12:22] these three things of course we can use
+[12:24] lombok here but let me just keep it
+[12:26] simple instead of adding extra libraries
+[12:27] I will say generate geta sets for all
+[12:30] different uh fields and we need a two
+[12:34] string so I will say right click
+[12:36] generate two string and that's done so
+[12:40] once we got this alien object I want to
+[12:42] create object of it I mean we got the
+[12:44] alen class let me go back to my and this
+[12:46] is where I can create the object so it's
+[12:49] alien let's say A1 equal to new alien
+[12:52] that's the first object and this alien
+[12:54] needs some data so I will say a ID 101
+[12:58] and A1 do set name which is one which is
+[13:02] not number that's a name let's a and A1
+[13:06] do set Tech which is let's say my
+[13:10] favorite is Java and once you mention
+[13:12] those things you have to you want to
+[13:14] store it somewhere now if you want to
+[13:15] store it how will you do it so as I
+[13:17] mentioned before we got hibernate and I
+[13:19] can ask hey hibernate maybe I will just
+[13:22] type it here hey hypernet save this A1
+[13:27] object okay will this work of course of
+[13:29] course not that's an English sentence so
+[13:31] there's something I want to do but not
+[13:33] in English I'll just commment this here
+[13:35] now to achieve that we can simply use
+[13:37] some methods okay so hynet provides you
+[13:39] certain methods to work with so one of
+[13:40] them is save and in this save you can
+[13:43] pass A1 and your job is done that's what
+[13:46] I'm thinking but not my compiler it says
+[13:48] it is giving me some bad words here it
+[13:50] says cannot resolve save in main what do
+[13:52] you mean by this save who is giving you
+[13:54] this method of course right we are
+[13:56] working with Java and objectoriented
+[13:58] program in where you need if you are
+[14:01] using a method you need a class right or
+[14:03] the interface or uh you need something
+[14:06] right so to do that we have to use
+[14:09] certain things of the hynet so what is
+[14:11] that thing so basically when you try to
+[14:12] connect with database of course this is
+[14:14] a Java application so if you want to
+[14:15] connect your Java application with
+[14:17] database you need to create a session
+[14:19] you need a connection there and to do
+[14:21] that I will create the object of a
+[14:23] session and if You observe the session
+[14:26] comes from the org. hybernate okay and
+[14:30] if you look at the session it is an
+[14:33] interface okay that means we can't
+[14:34] simply say session session first of all
+[14:38] I have to write session correctly
+[14:39] session session new session because
+[14:41] that's the interface now who will give
+[14:43] you the session example let's say if you
+[14:45] want some object let's say if you want
+[14:46] this particular Mouse here who builds
+[14:49] this mouse of course the factory I mean
+[14:51] yeah you will say company but ultimately
+[14:53] this is built in the factory for this
+[14:54] session I need a factory so that will be
+[14:58] session Factory so I will have to take
+[15:00] session Factory again that comes from
+[15:01] the hibernate so if you see it is coming
+[15:03] from the hibernate package and session
+[15:05] Factory itself is a interface okay let's
+[15:07] see how you get the S Factory object in
+[15:10] some time but once you get S Factory I
+[15:12] can ask hey Factory or maybe you know we
+[15:14] should name it as a factory sounds cirt
+[15:17] so I will say Factory dot hey Factory
+[15:21] open a new session for me and the
+[15:23] factory will say okay I will do it for
+[15:25] you and this will create a session Now
+[15:28] using this session
+[15:29] I can say hey session save this object
+[15:32] and our job is done okay it still says
+[15:35] there's a error here will resolve that
+[15:37] in some time but yeah this is we this is
+[15:39] what we got now how do you get the
+[15:42] object of a factory now that's something
+[15:44] we have to get rid of I mean this
+[15:46] problem you have to get rid of now hynet
+[15:48] says say if you want to use my tool you
+[15:51] have to provide some configuration see
+[15:53] we are looking at hibernate as a genie
+[15:55] right and when you say hey hibernate do
+[15:58] it for for us hibernate has no idea
+[16:01] which database we are using is it MySQL
+[16:04] po I mean which DPMS you're using hnet
+[16:07] has no idea what is your database name
+[16:08] in this case theis hybernate has no idea
+[16:11] what is a username password and nowhere
+[16:13] we have mentioned those properties and
+[16:15] we are expecting hibernate to work so
+[16:17] how do you specify those properties you
+[16:19] have to go to resources and this is
+[16:21] where you have to create a configuration
+[16:23] file okay but we'll do that in some time
+[16:25] to load that configuration we have to
+[16:27] use configuration class okay so finally
+[16:30] we have a class configuration class I
+[16:32] will say config equal to new
+[16:34] configuration so we once we got the
+[16:36] object I can simply say config do build
+[16:40] session Factory now this config object
+[16:42] or the class here has this method called
+[16:45] build session Factory it will give you
+[16:46] the session which you can store in the
+[16:48] factory object here and using that
+[16:50] object you can open the session okay now
+[16:52] let's see what errors you get first of
+[16:54] all you getting error here itself why
+[16:56] there's no save so if I say do but we
+[16:59] have lot of methods but save is not
+[17:02] there you can see save is not there but
+[17:04] let me tell you save was a method which
+[17:07] is available in hibernate 6 in seven
+[17:10] they have removed it then you'll be
+[17:11] thinking hey that's not back out
+[17:12] compatible how can they remove a method
+[17:15] see it got deprecated in hypernet 6 okay
+[17:17] you can still use it in hypernet 6 but
+[17:19] it was deprecated so recommended was to
+[17:21] use persist and in seven they have
+[17:23] removed save because it is six years we
+[17:26] are using hybernate 6 and why someone
+[17:28] will use Save now that's what they
+[17:30] thought and it is persist now uh why
+[17:32] they went with persist now that is a
+[17:34] good question why not save save looks
+[17:36] good right see the thing is if you go to
+[17:39] hibernate website again and if you click
+[17:41] here which is hibernate orm it says your
+[17:43] relational data objectively okay that
+[17:45] makes sense because we're converting
+[17:46] object into uh SQL queries so that's
+[17:50] good uh they're also saying the latest
+[17:51] table is 6.6 development is 7.0 and
+[17:54] that's why I'm not touching I mean we
+[17:55] are using seven but we should not be
+[17:57] using that in production okay so it say
+[17:58] is you can write complex queries I mean
+[18:00] you don't have to write complex queries
+[18:01] hypernet will do it for you it maintains
+[18:04] asset properties and blah blah blah but
+[18:06] if you go down it says Jakarta
+[18:08] persistence compatibility and I mean
+[18:10] this is new see what happened is
+[18:12] hibernate is a omm tool it says you can
+[18:14] simply take the object you can store it
+[18:16] right and that's straightforward but
+[18:18] hibernate is not the only tool in the
+[18:20] market there are multiple tools who
+[18:22] claim to be a orm tool and the problem
+[18:25] is every tool got their own way of doing
+[18:27] things hnet say this is how I will do it
+[18:30] then on the other hand we got some other
+[18:32] tools which is topl link and many more
+[18:34] they said we have our own way of doing
+[18:36] stuff and it's good I mean they they
+[18:38] they have their own way of doing it but
+[18:40] the problem is when you talk about the
+[18:41] industry if one of the project that's a
+[18:44] huge project is using hibernate now in
+[18:46] future if they want to use some other
+[18:48] orm tool they have to make lot of
+[18:51] changes so suddenly they become a they
+[18:54] got a lock in the orm tool right so
+[18:56] which is wer locking so
+[18:59] the Java commune thought why do we have
+[19:01] different tools working in different
+[19:03] ways of course we need different tools
+[19:05] but why they have to be different they
+[19:07] can be different but there should be
+[19:08] some standards which they should follow
+[19:10] and that's where we got something called
+[19:12] jpa stands for I mean now it stands for
+[19:16] jakata persistence API earli it was
+[19:18] called Java persistance API which is jpa
+[19:21] in short now jpa is a standards okay so
+[19:24] it says this is how your methods should
+[19:26] be this is how it should call so most of
+[19:28] the tools they thought okay let me
+[19:29] follow JPS standards and hibernate said
+[19:32] we will also do it and this persist
+[19:35] method is a standard of jpa okay that's
+[19:39] why this persist method we got okay
+[19:40] otherwise save we were using before and
+[19:43] I think they should mention that
+[19:44] somewhere there's no documentation here
+[19:46] in this particular file it's from it's
+[19:47] from jpa so we are saying save persist u
+[19:50] i mean we are not saying save we are
+[19:51] saying persist and now I will simply run
+[19:54] it and let's see what errors you get so
+[19:57] run it and okay there's no error but it
+[20:00] says caused by class not found meain
+[20:04] because we have changed the package I
+[20:06] think we have not changed our P file uh
+[20:10] that's right and that's why you know
+[20:12] when you create the project you should
+[20:13] change those things at that point but if
+[20:16] you know the concepts you can debug it
+[20:18] still we're getting error where it is
+[20:22] mentioned is it the runner which is
+[20:24] creating a isue still looking at the old
+[20:27] one
+[20:30] okay now it got the new one so we have
+[20:33] to update that here it was running the
+[20:34] old one main and now you got the erors I
+[20:36] was expecting this error it was not able
+[20:38] to find the main class but yeah we got
+[20:39] this so it says unable to determine the
+[20:41] dialect without the jdbc metadata so you
+[20:43] have to mention this details and nowhere
+[20:45] we have mentioned these details we have
+[20:47] not mentioned the jdbc URL of course
+[20:49] right which DPMS you're working with
+[20:51] what is your database URL what is the
+[20:54] username password so we have to mention
+[20:56] those things somewhere now where do we
+[20:58] do it and that's why we have to go to
+[20:59] Resource and this is where you have to
+[21:01] create that file so we will click on
+[21:02] this file here now what should be the
+[21:05] file name okay that's in fact I was
+[21:08] expecting it will give me the file name
+[21:09] as well okay so I want to show you the
+[21:12] file name which is expecting so what I
+[21:13] will do is this configuration object is
+[21:16] just creating this object here okay this
+[21:17] is this just the object it's not loading
+[21:20] the configuration now to load the
+[21:21] configuration we have to say config do
+[21:24] configure this will load the
+[21:25] configuration and now by doing that
+[21:27] let's run this yeah this is what I was
+[21:29] expecting it says cannot locate this CFG
+[21:32] XML file hibernate.cfg.xml
+[21:35] that means it is looking for a file not
+[21:38] able to find it so let's create that
+[21:40] file and now you know the name it is
+[21:43] hibernate.cfg.xml
+[21:46] and in this file you have to do those
+[21:48] configuration so first of all I will get
+[21:50] this hybernate configuration in which
+[21:52] you got session Factory I mean your ID
+[21:54] will help you here so let's set the
+[21:55] properties the first property is
+[21:59] hibernate connection.
+[22:01] driverclass and this is where you have
+[22:02] to mention the driver so we are using
+[22:04] POG so it is org. po. driver next
+[22:08] property it hibernate do connection. URL
+[22:12] remember the earlier error this was
+[22:13] missing so we'll mention the URL for the
+[22:15] postgress so jdbc colon pogress SQL
+[22:18] colon SL slash now for mql this pogress
+[22:21] becomes mql and sl/ local colon 5432
+[22:26] this is the port number for po if you're
+[22:27] using myql
+[22:29] uh this will become 6
+[22:31] 3306 if I'm not wrong and slash your
+[22:35] database name which is theis score then
+[22:36] you mention the username so I will say
+[22:38] property hibernate dot connection dot
+[22:43] username and the username is postu by
+[22:46] default and I will just reuse the code
+[22:49] in of typing it again and this becomes
+[22:52] password the password for my post
+[22:55] database is 000000 not a good password
+[22:57] but it works and that's it so now with
+[23:00] this if you run this code let's see what
+[23:02] happens I have the file and now it is
+[23:04] not crying for the file it says okay I
+[23:07] got the file I can load the
+[23:09] configuration but unable to locate the
+[23:11] persister com. telescope. alen see the
+[23:15] thing is the class is there alien class
+[23:17] is there but still it is not able to
+[23:19] find it and let's solve that issue now
+[23:21] now to solve that issue basically what
+[23:23] is happening is we have the alen class
+[23:26] and of course right we have written all
+[23:28] the thing here about alien the
+[23:29] properties and we have get sets two
+[23:32] string also so the alien class is ready
+[23:34] but then we got the right and just to
+[23:36] show you the error once again you can
+[23:38] see it says unable to locate the persist
+[23:40] com. disc. alen it's because your
+[23:43] hibernate configuration has no idea
+[23:45] about the alien so we have to basically
+[23:47] mention which class we want hibernate to
+[23:50] handle because there might be multiple
+[23:52] classes in your project we don't want
+[23:53] all the classes to work with high on it
+[23:55] so you have to add those classes which
+[23:57] you want to add or which you want
+[23:59] hybernate to take care of and to do that
+[24:01] before you click on before you call
+[24:02] configure what you can do is you can say
+[24:05] config Dot and there's a method which is
+[24:07] ADD annotated class and we'll do that
+[24:10] but then the class alien is not
+[24:13] annotated but let's see let's let's see
+[24:14] what happens and here we have to mention
+[24:16] the class name with the package so we
+[24:18] have to mention the fully qualified
+[24:19] class name so that is com.
+[24:22] telescope. alien. class so have to
+[24:25] mention the class file name and this
+[24:27] should work also before running I want
+[24:29] to show you one more thing the file name
+[24:31] which we have here is hibernate.cfg.xml
+[24:33] okay and by default your configure
+[24:36] method will look for it but what if you
+[24:38] have a different name in that case you
+[24:40] can pass the name of a file here which
+[24:42] is hibernate.cfg.xml
+[24:45] so in case if you are using some
+[24:48] different name make sure that you enter
+[24:50] this name okay whatever you mentioned
+[24:52] okay so let me just make those changes
+[24:54] and this is not compulsory if you have
+[24:55] the common name or the default name now
+[24:57] if I onun this I hope it will give
+[24:59] different error this time uh okay so it
+[25:02] still says unable to locate uh the
+[25:05] persist com. alien see we are mentioning
+[25:09] that here and I was expecting it should
+[25:11] work but there's one more problem if you
+[25:13] look at alien in fact we have mentioned
+[25:16] annotated class so this class we have to
+[25:19] mention that this is eligible for
+[25:21] hypernet and we have to use an
+[25:23] annotation called entity okay and if You
+[25:27] observe this is coming from from jakata
+[25:29] persistance so this means this word
+[25:31] which you're using entity is referring
+[25:33] to the jpa okay and by doing those
+[25:36] changes if I run this or only one change
+[25:39] we got the error but we got a different
+[25:41] error so yeah so we are going on the
+[25:43] next stage now so the error says entity
+[25:46] that's good we have mentioned that
+[25:47] entity alien has no identifier okay that
+[25:51] means it is actually taking alien as an
+[25:52] entity so that's a good thing but it
+[25:54] says we don't have an identifier see
+[25:56] when you work with hiber if you want
+[25:58] hynet to store data and for the entity
+[26:01] every entity when you represent an
+[26:03] entity it should have a primary key
+[26:05] that's what it is saying okay uh so it
+[26:08] also says that you can do that by using
+[26:11] something called at ID okay so in this
+[26:14] case I will use at ID on the primary key
+[26:18] uh not just any variable we have to make
+[26:20] sure that which is the unique key so a
+[26:21] ID looks like a a candidate for the
+[26:24] primary key can you make name as a a
+[26:26] primary key no because name can we can
+[26:28] repeat names we can repeat Tech but not
+[26:30] the id id should be unique and now with
+[26:33] those changes if I run this uh you can
+[26:36] see something happened uh this is the
+[26:39] info which which is printing here
+[26:41] there's no error but how do I verify if
+[26:43] this worked because what we are doing
+[26:46] here is we got we got the session and we
+[26:49] are saying
+[26:50] persist okay there's no error how do I
+[26:54] verify that so we can do that by opening
+[26:56] our PG admin so this this is our PG
+[26:58] admin if I expand this and let's enter
+[27:01] the password and as you can see my shirt
+[27:04] has changed so that means I'm doing that
+[27:05] on some other day uh so if you look at
+[27:08] the tables and if I even if I refresh
+[27:10] this nothing happened we are saying
+[27:12] persist and it should work but it's not
+[27:15] working and there's no error see the
+[27:16] thing is for hypernet or in fact for the
+[27:19] database Concepts like dbms or rdbms to
+[27:22] be specific whenever you perform
+[27:24] transactions or whenever you are trying
+[27:26] to save things it is a part of a
+[27:28] transaction so we are opening a session
+[27:31] we are saying persist but we have to
+[27:33] also open I mean we have to start the
+[27:35] transaction we have to commit the
+[27:37] transaction that committing is very
+[27:39] important so after the purist somewhere
+[27:43] here I want to say commit okay whatever
+[27:46] changes I'm making here I'm saying if
+[27:48] I'm saying persist I want to commit it
+[27:50] now commit you can see we are getting
+[27:52] error is because commit is a part of a
+[27:55] transaction so here before you Pur
+[27:58] let me open the transaction so I will
+[28:00] say transaction it's coming from the
+[28:02] hibernate so if you see transaction is a
+[28:05] part of the hibernate so transaction I
+[28:07] will say transaction equal to now
+[28:11] transaction itself is a interface so you
+[28:13] can't simply say new transaction but the
+[28:17] session has a method called begin
+[28:19] transaction now this begin transaction
+[28:22] returns you the object of transaction if
+[28:24] you can see in the uh code there so
+[28:26] begin transaction Returns the
+[28:28] transaction and that's what we are
+[28:30] getting here okay now at this point on
+[28:33] line number 26 we are beginning the
+[28:36] transaction that means whatever you do
+[28:37] after that is a part of a transaction
+[28:40] and at the end you want to commit it so
+[28:43] here you have to say
+[28:44] transaction. commit so now you are
+[28:48] saying persist and after that you're
+[28:49] saying Commit This is a time when it is
+[28:52] it will it is going to store the data in
+[28:55] the database okay now let's run this
+[28:58] okay and we got error it says relation
+[29:02] alien does not exist now it's not saying
+[29:04] entity does not exist or class does not
+[29:06] exist that's what we were getting before
+[29:08] it says relation is not there now what
+[29:11] is relation so in the world of dbms or
+[29:13] database you call relations as tables or
+[29:16] tables as relations it says the table is
+[29:18] not there okay I'm trying to save it but
+[29:20] table is not there okay so that's our
+[29:23] job now so before we make it run we have
+[29:25] to create a table okay and this table
+[29:28] need to have this details but hold on if
+[29:31] you remember in the start of the video
+[29:33] we we say that if you have a object you
+[29:35] should be directly will store that in
+[29:37] database then why we are creating a
+[29:40] table of course you can do that if you
+[29:42] want to have a control on your databases
+[29:44] what table name you want what uh columns
+[29:47] you want and whatever restriction you
+[29:49] want to add it's your choice you can
+[29:51] create a table by yourself or maybe you
+[29:53] already have a database ready with you
+[29:54] and now you're building application in
+[29:56] that case you will not get this error
+[29:59] but in this case we don't have a table
+[30:00] and I'm expecting that hibernate should
+[30:02] create a table table for me now I'm
+[30:05] expecting that but hibernate has no idea
+[30:07] that I'm expecting it okay so I have to
+[30:09] tell hibernate hey you know what I want
+[30:12] you to create that table for me so let's
+[30:16] go to the configuration and tell
+[30:18] hibernate of course you have to set a
+[30:20] property for that we can't simply type
+[30:22] in English you have to set a property
+[30:24] now what's the property name it is
+[30:25] hibernate dot now when anybody talk
+[30:27] about table creation table dropping or
+[30:30] altering the tables it comes under ddl
+[30:34] which is data definition language so we
+[30:36] have to say hybernate mapping which is
+[30:38] hbm ddl hbm to ddl which is hybernate
+[30:42] mapping to data def language do auto by
+[30:46] default what should happen at this point
+[30:47] I want to say create so by default it
+[30:49] will do none which is nothing but when I
+[30:51] say create so we can have none here or
+[30:53] we can have create here now when you say
+[30:55] create it will create a table for you
+[30:57] okay good thing right so now I'm I'm
+[31:00] saying hey hnet that's your job I will
+[31:02] not I'm not going to do that okay let's
+[31:04] see if hnet can do that let's run this
+[31:06] and there's no error as you can see all
+[31:08] these things are info there's no error
+[31:11] let's see if that works I will go to my
+[31:13] database and just refresh these tables
+[31:16] and voila we got our table that's a good
+[31:19] thing and if you see the table structure
+[31:22] if you look at the columns we got three
+[31:24] columns that's what we have in the code
+[31:27] and if you look at the data as well you
+[31:30] got the data you got one1 naven Java so
+[31:33] yeah finally finally we made it work
+[31:35] okay so maybe you can take a pause here
+[31:37] relax and have a cup cup of coffee or
+[31:40] tea or whatever you want to have and
+[31:42] let's enjoy this moment okay okay so I
+[31:45] hope you enjoyed whatever thing you had
+[31:48] and now we can go ahead but I want to
+[31:50] see what query it fires and also I want
+[31:53] to show you one more thing you remember
+[31:55] when we talked about this file name what
+[31:57] if I make a mistake here which is
+[31:59] hybernate 1. cf. XML and it actually
+[32:02] looks for that file which you mention
+[32:04] here okay and you can see it says uh
+[32:06] cannot locate the CFG file which is hyet
+[32:09] 1. CFG there's no file like that so if
+[32:12] you're going for default it's good to
+[32:15] remove it it will make your code look
+[32:17] clean okay so that works perfect but I
+[32:20] want to see the query as well so
+[32:21] whatever query you're getting on the I
+[32:23] mean whatever query hnet is using to
+[32:25] create that table I want to see that and
+[32:28] to do that I will go back to the
+[32:29] configuration and you can add some more
+[32:31] properties so I will say property
+[32:34] hibernate do show underscore SQL so
+[32:37] basically if you want to see the query
+[32:39] you can say showcore SQL and you can say
+[32:41] True by it is false and that's why you
+[32:44] will not see the query in the console
+[32:46] but now I'm saying I want to see the
+[32:47] query what you firing and well let's run
+[32:50] this and that's the query it is firing
+[32:52] if you can see in the console you have
+[32:54] all the queries But If You observe what
+[32:56] it is doing first it is dropping the
+[32:58] table it says drop table if exist alien
+[33:01] that means every time you run this table
+[33:03] or this code it will drop the old table
+[33:06] it will create new why it's because we
+[33:09] are saying create here okay but what if
+[33:13] you don't want to create in that case
+[33:15] you you can say update now what update
+[33:17] will do is update will check do you have
+[33:19] a table if you have a table it will use
+[33:22] that table or maybe it will alter the
+[33:24] table but what if the table is not there
+[33:26] in that case it will create a new table
+[33:29] so it makes sense to use update not
+[33:31] create every time otherwise you will
+[33:32] lose your data uh so it's good to use
+[33:35] update so create is fun but use update
+[33:37] but we'll see that how after running
+[33:39] this but let's see what happened with
+[33:40] create so create says drop table if
+[33:42] exist and then it creates a new table
+[33:45] create table alien and a ID which is the
+[33:48] primary key which you have mentioned
+[33:50] here the a name which is Ware and Tech
+[33:53] which is Ware okay and then you are
+[33:56] inserting the values now the sequence
+[33:58] goes with the alphabetical order so a
+[34:00] name comes first then Tech and the
+[34:01] primary key comes at the end and it
+[34:04] enters the value and that's why you got
+[34:06] that table but let's do update and let's
+[34:08] see what happens but for update uh let's
+[34:12] rerun this and now you can see we got an
+[34:14] error the error is first of all it is
+[34:17] not creating a table anywhere if you can
+[34:19] see it is not dropping the table it is
+[34:20] not creating a table why because table
+[34:22] is already there it is trying to insert
+[34:25] but while inserting it got we got an
+[34:28] error and the error is it says duplicate
+[34:32] key value while it's the unique
+[34:33] constraint of alien primary key it's
+[34:36] because we are inserting same data two
+[34:39] times you already have one1 there so
+[34:41] let's say this time we are saying one2
+[34:42] and let's change the name to hsh and
+[34:44] let's say hsh loves spring and let's
+[34:47] rerun this so as you can see it is
+[34:49] printing the query here and if you look
+[34:51] at the data base let's refresh this
+[34:53] table and in fact we don't have to
+[34:55] refresh we just want to see the data
+[34:57] once again or maybe I can just run this
+[34:59] query here which is present and you can
+[35:00] see we got one2 hsh and spring so that's
+[35:03] how you insert values here so till this
+[35:06] point we know how to insert data so we
+[35:08] did the configuration I mean we created
+[35:10] this object then I have annotated the
+[35:12] class which is alien configuration done
+[35:14] I mean we are calling configure so that
+[35:15] it will load that file hibernate.cfg.xml
+[35:17] and then uh to save the data using pist
+[35:21] method basically you need the object of
+[35:24] session and for session you need session
+[35:26] Factory and we did that with the help of
+[35:28] config do build session Factory now if
+[35:31] you are concerned about this line here
+[35:33] which is the warning see the thing is
+[35:35] when you talk about session it's a
+[35:36] lightweight object okay so every time
+[35:38] you do some transaction you open a new
+[35:41] session but session Factory is actually
+[35:43] a very heavyweight object because it
+[35:45] loads lot of resources and every time
+[35:47] you want to open a session you can use S
+[35:49] Factory so how many times you have you
+[35:51] can use session multiple times you can
+[35:53] open session you can close session but
+[35:55] session Factory should be one for the
+[35:57] application
+[35:58] and if you forgot to close it it should
+[36:01] be autoc closed okay and you can do that
+[36:03] with the help of uh try with resources
+[36:05] otherwise if you don't want to do that
+[36:08] you can close it so let's close the
+[36:10] session first session. close and then we
+[36:13] can close the factory so Factory do
+[36:15] close so it's always a good idea to
+[36:18] close your resources right and now you
+[36:19] can see there's no warning here so we
+[36:21] have talked about how do you store data
+[36:24] okay now let's see how do you fetch them
+[36:26] and that's also important right so so
+[36:27] let's see that so before we try to fetch
+[36:29] it I want to show you one more thing as
+[36:31] you can see we are doing this in three
+[36:33] different lines right in fact we can do
+[36:35] that in one line as well because see
+[36:38] ultimately you need the config object
+[36:40] here right and if you can see we are
+[36:43] performing two different operations on
+[36:45] this config object here first of all you
+[36:47] can do that in one line and what you can
+[36:49] do is instead of saying new config we
+[36:51] can say new
+[36:53] configuration and then we can say dot we
+[36:56] can put that on new line or class then
+[37:00] dot configure so what we doing is if you
+[37:02] can see we are writing these three
+[37:04] statements the new configuration this
+[37:07] two on the same line here and here we
+[37:10] have to add com. teliscope
+[37:13] do alien. class so we can get rid of
+[37:16] these three lines okay and then if you
+[37:18] think this doesn't look good you can use
+[37:20] proper structure here you can give
+[37:23] enter enter and enter okay this also
+[37:27] also looks good okay so we can get rid
+[37:29] of these three lines and also this
+[37:31] particular statement here so this will
+[37:33] reduce the number of lines of code which
+[37:34] you have and less object to manage so
+[37:37] this looks good but let me just check if
+[37:39] this is working and of course for that
+[37:41] we have to change the value here so I
+[37:42] will say one3 and let's say Kiran and
+[37:46] Kiran loves gen AI That's what everyone
+[37:49] is focusing nowadays depend upon when
+[37:52] you are watching this video uh and if
+[37:54] you look down and you you can see it is
+[37:56] working let's Al verify from database in
+[37:59] fact I can just fire that query and you
+[38:00] can see we got third the third one as
+[38:02] well so those are those are the changes
+[38:03] we have made and now let's try to fetch
+[38:06] data now when you are fetching data of
+[38:08] course you don't need this object
+[38:10] because data is already there in
+[38:11] database and now I want to fetch so here
+[38:14] we can say I want the object let's say
+[38:17] A1 equal to but this time we are
+[38:20] fetching data so we can't say persist
+[38:23] okay so what else we can use so we can
+[38:25] say session Dot and there's a method
+[38:28] called get so as you can see get is
+[38:31] dicated here but still we can use it and
+[38:34] we'll find another way to fet data so
+[38:36] let's say get so in six it was working
+[38:38] properly in seven they have made it
+[38:39] dicated so that's a good thing maybe
+[38:42] because they are going more towards jpa
+[38:44] and jpa we use find but let's use get
+[38:47] and in this get I'm going to pass the
+[38:49] class name first of all so it will ask
+[38:50] for two things the class name and the
+[38:52] primary key now which object I want to
+[38:54] fetch or which data I want to fetch
+[38:55] let's say I want to fetch this 103 here
+[38:58] and to do that first of all you you have
+[39:00] to mention what you're going to return
+[39:01] so I'm going to return Al class and we
+[39:04] have to also mention the primary key
+[39:06] which is 103 so what it will do is it
+[39:09] will fetch this data from I mean it will
+[39:11] call the get method it will fetch data
+[39:12] from database by filing a query and that
+[39:14] will be getting stored in this alien and
+[39:17] somewhere here maybe I want to print the
+[39:19] object as well what we are fetching from
+[39:20] database okay but do we need
+[39:22] transactions while fetching and the
+[39:24] answer is no so transaction needed when
+[39:26] you are saving updating and deleting but
+[39:29] for fetching you don't need transaction
+[39:31] so I will get rid of those things and
+[39:33] let's see if this works so let's rerun
+[39:35] this and you can see it worked we got
+[39:38] the output so it says alien 103 kidan
+[39:41] and Tech is Gen and look at the query
+[39:44] it's firing it says select a ID a name
+[39:48] and Tech and that's from Alien okay now
+[39:52] when I started this course I was
+[39:53] thinking about I will I will use six but
+[39:55] then in the flow we have used seven and
+[39:57] now it is dicated so we have to find a
+[39:59] solution for this let's see what else we
+[40:01] can use so I'm just trying to use find
+[40:03] because in jpa we do that uh let's see
+[40:06] if this works and it worked okay so now
+[40:09] from now in from Seven we will be using
+[40:11] find get if you're using six before uh
+[40:14] six there was one more method which is
+[40:16] load uh load they have removed it
+[40:19] completely is it no load is there is
+[40:21] just that it returns something else okay
+[40:24] but load was also there then buy ID was
+[40:28] one of the option but what buy ID takes
+[40:31] and with every new version they change
+[40:33] certain things okay buy ID we have to
+[40:35] pass the class so it's alien. class but
+[40:40] then we have to say
+[40:43] load I need to pass one3 I'm just trying
+[40:47] uh because there are different ways of
+[40:48] fetching data and now let's do this okay
+[40:52] this works so you can use get which is
+[40:54] duplicated you can use find which is a
+[40:56] new one but we can also use buy ID of
+[40:59] alien and the ID is
+[41:01] 103 but what I'm guessing here is what
+[41:04] if I command this if I comment the
+[41:07] printing uh will it file the query let's
+[41:09] try that and okay it's filing the query
+[41:13] there's a concept of lazy loading and
+[41:14] eager loading so I think there's another
+[41:16] method for that to show you lazy I will
+[41:19] say get reference of one3 let's do this
+[41:21] so even this will try to fet data and
+[41:23] let's say if I'm trying to print it here
+[41:25] this is fun learning on the go oh
+[41:28] experimenting I love experimenting okay
+[41:30] so it is giving data so this is also
+[41:32] working you can see it is trying to
+[41:34] fresh data say it says by ID we
+[41:36] specifying which class I'm talking about
+[41:37] so that it will Target that particular
+[41:39] table and then we specifying from that
+[41:40] table which is a primary key okay with
+[41:42] get get reference and I'm trying to
+[41:44] print it here but my point is if I
+[41:47] comment printing that means I'm not
+[41:48] using the object I'm just fetching the
+[41:50] object and now if you run this okay you
+[41:53] can see is not firing a query okay
+[41:56] remember this when we use this code it
+[41:58] is not filing a query but if I try to
+[42:00] use find in fact let's use get first
+[42:03] because I'm sure get is eager and one3
+[42:07] now with this if You observe I'm trying
+[42:08] to fetch data and I'm not printing it
+[42:10] here okay I'm not printing it still it
+[42:14] should file a query and that's what I'm
+[42:16] expecting yeah so it is filing a query
+[42:17] even if you're not using it it's filing
+[42:19] a query so get basically uses something
+[42:21] called a eager fetching and this get by
+[42:25] ID get reference uses lazy fetching now
+[42:28] which is better depends so if you fetch
+[42:30] the data so let's say if you ask to
+[42:32] fetch the data and data is huge and
+[42:34] maybe after fetching data you're not
+[42:36] going to use it then why you are wasting
+[42:38] that
+[42:39] call uh so that's why lazy fetching
+[42:42] makes sense when you are not sure if
+[42:43] you're going to use it but eager
+[42:46] fetching makes sense when you know that
+[42:47] you're going to use it okay so get is
+[42:49] eager fetching by ID is lazy fetching
+[42:51] when you say get reference uh before
+[42:53] hypernet 6 there's a method called load
+[42:55] which does the same thing of lazy
+[42:57] fetching but you can also use this for
+[43:00] lazy fetching so I will just write it
+[43:01] here which is
+[43:03] lazy fetching and this is eager okay but
+[43:08] I want to check with a new method which
+[43:10] is find I'm assuming find is also eager
+[43:13] let's try that and yes it is also eager
+[43:15] okay so even if you're not using it it
+[43:17] will fresh data okay and now let's do
+[43:20] that and let's rerun it should also
+[43:22] print the data and we got the data cool
+[43:24] so this is working so we are able to
+[43:26] save data we are able to fetch data but
+[43:28] what about update and delete let's try
+[43:30] that so let's say I want to update a
+[43:32] particular object and for that I'm just
+[43:34] just going to uncomment this and let's
+[43:35] say I want to update for hush so hush is
+[43:38] 102 and the name is one2 and let's say
+[43:42] from so earlier technology for hsh was
+[43:45] spring now let's say hushh is moving
+[43:47] towards uh Cloud engineer or maybe cloud
+[43:50] is a favorite technology now how do we
+[43:52] update this so in that case of course we
+[43:55] can just remove all this code now with
+[43:57] don't need this fetching I want to
+[43:59] update the data now in that case we can
+[44:02] use session dot there should be a method
+[44:04] called update there's no method of.
+[44:06] update uh but what should be used so
+[44:08] there's something called merge in fact
+[44:10] in the earlier version we can also use
+[44:12] save to do that but now we have a method
+[44:14] called merge in which you have to pass
+[44:16] the object which is A1 now what merge
+[44:18] will do is it will do two things if the
+[44:20] object is there it will update if the
+[44:22] object is not there it will create let's
+[44:24] see if that works uh so let's try to
+[44:26] first update and then let's will see can
+[44:27] we create new one using
+[44:29] merge and if you run this it is firing a
+[44:32] select query but it's not updating it
+[44:35] you know what is missing that's right
+[44:37] the transaction because we are making
+[44:39] some changes right so I will say
+[44:40] transaction again transaction equal to
+[44:43] session dot or not get transaction begin
+[44:45] transaction because because we have to
+[44:47] start it and after merging we have to
+[44:50] say session dot no not session dot it is
+[44:53] transaction Doom commit and this show
+[44:57] should save it let's run and it worked
+[45:00] if you can see it says it is fing a
+[45:02] query first of all to check if the data
+[45:04] is there if the data is there hit the
+[45:06] update query and what we updating so we
+[45:09] updating the a name Tech where AID is
+[45:12] this okay and now let's verify if it is
+[45:16] updated and yeah so hush now your
+[45:19] favorite technology is cloud so I'm
+[45:21] changing their favorite technology
+[45:23] that's
+[45:23] cool okay uh but I want to bu out with
+[45:27] different data let's say this's 104 and
+[45:29] let's have a new name let's say a and
+[45:31] let's say a likes to work with databases
+[45:35] okay and now I'm I will fire this but if
+[45:37] you look at the table we only have three
+[45:39] records we don't have one4 so merge
+[45:41] makes sense when you want to update but
+[45:43] let's say if you don't have that data
+[45:45] what will happen and if you scroll it is
+[45:47] filing a query when you file the query
+[45:49] we don't have 104 in that case it will
+[45:52] insert okay so this is something you
+[45:55] have to remember now you'll be saying
+[45:57] hey you know we should always use merge
+[45:58] let's not use persist so the idea is
+[46:00] when you want to use merge the idea is
+[46:02] to update something not create a new
+[46:06] record uh so use merge when you want to
+[46:08] update otherwise use persist if you're
+[46:10] sure you want to create a new record but
+[46:12] what about delete so I will just
+[46:14] commment this part now I don't want to
+[46:16] uh create anything I want to remove now
+[46:18] how do we remove so there should be a
+[46:20] method for remove or delete so I will
+[46:21] say session dot delete okay we don't
+[46:25] have delete do we have have remove yes
+[46:28] we have remove and if you look at remove
+[46:31] it asks you for object okay that means
+[46:34] you have to pass the object here and
+[46:36] before you pass the object I mean we
+[46:38] don't have the object so I want to I
+[46:39] want to remove the last record which is
+[46:41] 104 in that case I cannot simply pass
+[46:44] 104 here can I let's try let's see what
+[46:48] Weir it can do for you okay it says
+[46:51] unable to locate the parameter integer
+[46:53] so it is asking you for the object of
+[46:55] alien okay cool no problem I will just
+[46:57] fetch the object first I will say alien
+[47:00] A1 is equal to session dot I will use
+[47:05] find of type alien. class and the
+[47:09] paramet key is 104 now once you get this
+[47:11] object you can pass it here A1 and your
+[47:15] job is done how difficult this could be
+[47:18] let's run this and yeah it is finding a
+[47:20] select query to find the object and then
+[47:22] it is deleting it cool let's verify from
+[47:26] database and and let's hit this query on
+[47:28] once again and you can see 104 gone and
+[47:31] nowhere till this point we have used SQL
+[47:34] queries it is doing it is done by the
+[47:36] hibernate that's cool right so the C
+[47:38] operations are done create read update
+[47:41] and delete now I want to show you one
+[47:43] more thing so if you look at your
+[47:44] database table the table name is alien
+[47:47] okay now from where you got this table
+[47:49] name is because of your class name so
+[47:51] class name is alien and then from this
+[47:53] it derives the table name okay then look
+[47:56] at your column name names we got a ID a
+[47:58] name and Tech again we got this column
+[48:00] name because of this particular
+[48:01] properties here and the type of those
+[48:04] column which like in the integer the W
+[48:06] cat here both of this is because of the
+[48:08] type of this particular variables we got
+[48:11] in string and string okay but what if
+[48:13] you want to change the name of the
+[48:15] tables and the name of the table and the
+[48:18] uh column you can do that so in order to
+[48:19] do that what we can do is first let's
+[48:21] work with the column so here I will say
+[48:23] if you want to change the column name I
+[48:25] can say column and I can change the name
+[48:27] of the column so I will say name equal
+[48:29] to and let's say I want to say this is
+[48:32] aore ID and then for the name as well I
+[48:36] want to change it not the uh tech let's
+[48:39] only change the name so we'll say aore
+[48:42] name so these are the column names I
+[48:44] want for the table columns and for the
+[48:47] table name also I want to change it now
+[48:48] how do we change the table name there
+[48:49] are multiple ways one you can change the
+[48:51] class name itself but again that doesn't
+[48:53] make any sense why do we change the
+[48:54] class name for database then in that
+[48:57] case you can change the entity name so
+[49:00] you can mention the entity name as
+[49:01] whatever name you want to have let's say
+[49:04] alien data okay so in this case the
+[49:07] table name will become alien data but
+[49:08] then there are three different levels we
+[49:10] have a class name okay and then from the
+[49:12] class name you get the entity name so
+[49:15] the class name is alien and the entity
+[49:17] name is alien data and from The Entity
+[49:20] name you get your table name okay and
+[49:23] table name also becomes the ENT name
+[49:24] which is alien data so class name is
+[49:26] alien entity name is alien data and the
+[49:28] table name is also alien data but what
+[49:31] if you don't want to change the entity
+[49:32] name you want to keep it constant you
+[49:34] want to change just the table name in
+[49:37] that case you can use table here and you
+[49:39] can mention name is equal to alien data
+[49:43] and maybe in your mind you have this
+[49:45] question what's the difference between
+[49:47] entity and table here see for Java it's
+[49:50] all classes and it is not important
+[49:52] there it's only classes but when you
+[49:54] talk about hibernate what is important
+[49:56] is is the entity so let's say if you
+[49:58] want to work with hql which is high
+[49:59] query language and if you want to
+[50:01] represent the name of the entity then
+[50:03] you have to use entity name not the
+[50:05] table name so table name is alien data
+[50:06] but you have to use entity name which is
+[50:08] same as the class name which is alien
+[50:10] okay so there are two different levels
+[50:11] by changing the entity name you are
+[50:13] changing the entity name so in hql as
+[50:15] well you have to use the entity name
+[50:18] okay so at this point we're not talking
+[50:19] about hql but there's a difference in
+[50:21] entity and in the table okay and now
+[50:23] with those changes we can see in the
+[50:25] database but to achieve that we need to
+[50:30] use Save or
+[50:33] persist because we'll be doing entry as
+[50:35] well so let's say we have the same
+[50:37] record here and this time I will say
+[50:41] session do purist we already have the
+[50:44] table which is alien let's see what it
+[50:46] does now so let's run this code and it
+[50:49] is creating a new table if you can see
+[50:50] is saying create table alien data so
+[50:53] basically because of update it it's
+[50:56] checked first of all do we have that
+[50:57] table we don't have that table so it
+[50:59] will say create a new table called alien
+[51:01] data with this uh columns and you can
+[51:03] see column name so a ID a name and Tech
+[51:06] remains same because we are not changing
+[51:07] it and then it is inserting data the way
+[51:10] we can verify is through the table so I
+[51:12] will just refresh this table here and
+[51:14] you can see we got two table alien we
+[51:15] already had before and we got alien data
+[51:20] and if you see the data here we got the
+[51:22] alien data class then we got a ID a name
+[51:25] and Tech so that's how it basically
+[51:28] works so cool so that's how uh you can
+[51:30] change your table name if you want you
+[51:32] can change your uh column names so this
+[51:35] covers hibernate for the cud I hope you
+[51:37] enjoyed till this point make sure that
+[51:39] you like share and subscribe see you in
+[51:41] the upcoming videos bye-bye

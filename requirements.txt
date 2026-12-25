@@ -1,0 +1,10 @@
+Flask
+flask-cors
+gunicorn
+python-dotenv
+langchain-core
+langchain-community
+langchain-text-splitters
+faiss-cpu
+langchain-google-genai
+youtube-transcript-api

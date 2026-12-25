@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Transcript Q&A Assistant</title>
+
+    <!-- Markdown renderer and HTML sanitizer -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 32px 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f1f4f9;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 20px auto;
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        .yt-icon {
+            width: 42px;
+            height: 42px;
+            background: #ff0000;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-top: 6px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+            font-size: 15px;
+        }
+
+        .card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .url-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+            font-size: 15px;
+            color: #1e293b;
+            background: white;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            resize: vertical;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+            line-height: 1.5;
+            font-size: 15px;
+            color: #1e293b;
+            margin-top: 8px;
+            background: white;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 20px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        button.primary-red {
+            background: #e11d48;
+        }
+
+        button.primary-red:hover {
+            background: #be123c;
+        }
+
+        button.secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        button:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Video info banner */
+        .video-info-box {
+            display: none;
+            margin-top: 16px;
+            padding: 14px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .video-thumbnail {
+            width: 120px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #1e293b;
+            flex-shrink: 0;
+        }
+
+        .video-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .video-id-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0369a1;
+            background: #e0f2fe;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 6px;
+        }
+
+        .stat-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .stat-chip {
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .preview-toggle {
+            font-size: 12px;
+            color: #2563eb;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 6px;
+            display: inline-block;
+        }
+
+        .preview-content {
+            display: none;
+            margin-top: 10px;
+            max-height: 160px;
+            overflow-y: auto;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+
+        /* Suggested quick queries */
+        .suggestions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .suggestion-chip {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .suggestion-chip:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        h3 {
+            margin-top: 24px;
+            margin-bottom: 10px;
+            color: #0f172a;
+            font-size: 18px;
+        }
+
+        .answer {
+            margin-top: 12px;
+            padding: 24px;
+            background: #fafcff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            line-height: 1.75;
+            min-height: 110px;
+            overflow-wrap: anywhere;
+            font-size: 15px;
+        }
+
+        /* Markdown formatting inside answer */
+        .answer h1,
+        .answer h2,
+        .answer h3,
+        .answer h4 {
+            color: #0f172a;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .answer h1:first-child,
+        .answer h2:first-child,
+        .answer h3:first-child {
+            margin-top: 0;
+        }
+
+        .answer p {
+            margin: 12px 0;
+        }
+
+        .answer strong {
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .answer ul,
+        .answer ol {
+            padding-left: 24px;
+            margin: 12px 0;
+        }
+
+        .answer li {
+            margin-bottom: 6px;
+        }
+
+        .answer blockquote {
+            margin: 16px 0;
+            padding: 10px 16px;
+            border-left: 4px solid #2563eb;
+            background: #eff6ff;
+            color: #1e3a8a;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .answer code {
+            background: #f1f5f9;
+            color: #be123c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-size: 0.9em;
+        }
+
+        .answer pre {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .answer pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        .status {
+            margin-top: 12px;
+            color: #64748b;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .error {
+            color: #dc2626;
+            font-weight: 500;
+        }
+
+        .loading {
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .success {
+            color: #16a34a;
+            font-weight: 500;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                padding: 20px 16px;
+            }
+
+            .url-input-group {
+                flex-direction: column;
+            }
+
+            .video-info-box {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .video-thumbnail {
+                width: 100%;
+                height: 160px;
+            }
+
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div class="header">
+            <div class="yt-icon">▶</div>
+            <div>
+                <h1>YouTube Transcript Q&A Assistant</h1>
+                <div class="subtitle">
+                    Enter any YouTube video link to extract its transcript and ask questions using Gemini AI and FAISS RAG.
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. Video URL Input Card -->
+        <div class="card">
+            <div class="card-title">Step 1: Enter YouTube Video</div>
+            <div class="url-input-group">
+                <input
+                    type="text"
+                    id="videoUrl"
+                    placeholder="Paste YouTube link (e.g. https://www.youtube.com/watch?v=... or https://youtu.be/...)"
+                />
+                <button
+                    class="primary-red"
+                    id="loadBtn"
+                    onclick="loadVideo()"
+                >
+                    Extract & Index
+                </button>
+            </div>
+
+            <!-- Video Information Card (Shown once loaded) -->
+            <div id="videoInfoBox" class="video-info-box">
+                <img id="videoThumb" class="video-thumbnail" src="" alt="Thumbnail" />
+                <div class="video-meta">
+                    <span id="videoIdBadge" class="video-id-badge">Video Loaded</span>
+                    <a id="videoLink" href="#" target="_blank" style="font-size: 13px; color: #2563eb; margin-left: 8px;">Open on YouTube ↗</a>
+                    <div class="stat-chips">
+                        <span id="chunksStat" class="stat-chip">0 chunks</span>
+                        <span id="snippetsStat" class="stat-chip">0 transcript snippets</span>
+                        <span id="loadTimeStat" class="stat-chip">0s</span>
+                    </div>
+                    <div>
+                        <span class="preview-toggle" onclick="togglePreview()">Toggle Transcript Preview</span>
+                    </div>
+                    <div id="previewContent" class="preview-content"></div>
+                </div>
+            </div>
+
+            <div id="videoStatus" class="status"></div>
+        </div>
+
+        <!-- 2. Question & Answer Card -->
+        <div class="card">
+            <div class="card-title">Step 2: Ask Questions About The Video</div>
+
+            <textarea
+                id="question"
+                placeholder="Ask anything about what is said in this video (e.g. 'Summarize the main points', 'What does the speaker explain about...?')..."
+            ></textarea>
+
+            <!-- Quick Suggestions -->
+            <div class="suggestions">
+                <span class="suggestion-chip" onclick="setQuery('Summarize the key points of this video.')">📌 Summarize Key Points</span>
+                <span class="suggestion-chip" onclick="setQuery('What are the main takeaways and conclusions?')">🎯 Main Takeaways</span>
+                <span class="suggestion-chip" onclick="setQuery('List all important topics discussed with timestamps.')">⏱️ Topics & Timestamps</span>
+                <span class="suggestion-chip" onclick="setQuery('Explain the central argument or concept discussed.')">💡 Core Concepts</span>
+            </div>
+
+            <div class="actions">
+                <button id="askButton" onclick="askQuestion()">
+                    Ask Question
+                </button>
+
+                <button class="secondary" onclick="clearAnswer()">
+                    Clear
+                </button>
+
+                <button class="secondary" id="rebuildButton" onclick="rebuildIndex()">
+                    Rebuild Index
+                </button>
+            </div>
+        </div>
+
+        <h3>Answer</h3>
+
+        <div id="answer" class="answer">
+            Enter a YouTube URL above and ask your question to see the AI answer here.
+        </div>
+
+        <div id="status" class="status"></div>
+
+    </main>
+
+    <script>
+        // Configure Markdown renderer
+        marked.setOptions({
+            gfm: true,
+            breaks: true
+        });
+
+        // Safely render Markdown as HTML
+        function renderAnswer(text) {
+            const cleanedText = text.replace(/\\([*_])/g, "$1");
+            const html = marked.parse(cleanedText);
+            return DOMPurify.sanitize(html);
+        }
+
+        // Quick helper to fill suggestion chip into question textarea
+        function setQuery(text) {
+            document.getElementById("question").value = text;
+            document.getElementById("question").focus();
+        }
+
+        // Toggle transcript preview dropdown
+        function togglePreview() {
+            const previewEl = document.getElementById("previewContent");
+            if (previewEl.style.display === "block") {
+                previewEl.style.display = "none";
+            } else {
+                previewEl.style.display = "block";
+            }
+        }
+
+        // Load and index YouTube video transcript
+        async function loadVideo() {
+            const urlInput = document.getElementById("videoUrl");
+            const url = urlInput.value.trim();
+            const loadBtn = document.getElementById("loadBtn");
+            const status = document.getElementById("videoStatus");
+            const infoBox = document.getElementById("videoInfoBox");
+
+            if (!url) {
+                status.textContent = "Please enter a valid YouTube video URL.";
+                status.className = "status error";
+                return false;
+            }
+
+            loadBtn.disabled = true;
+            status.textContent = "Fetching transcript from YouTube and building FAISS vector index...";
+            status.className = "status loading";
+
+            try {
+                const response = await fetch("/load_video", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Failed to load video transcript.");
+                }
+
+                // Show video details
+                infoBox.style.display = "flex";
+                document.getElementById("videoThumb").src = data.thumbnail_url;
+                document.getElementById("videoIdBadge").textContent = `ID: ${data.video_id}`;
+                document.getElementById("videoLink").href = data.url;
+                document.getElementById("chunksStat").textContent = `${data.chunks_count} FAISS Chunks`;
+                document.getElementById("snippetsStat").textContent = `${data.snippets_count} Timestamps`;
+                document.getElementById("loadTimeStat").textContent = `Loaded in ${data.load_time_seconds}s`;
+                document.getElementById("previewContent").textContent = data.preview + "\n\n... (full transcript indexed in FAISS)";
+
+                status.textContent = "Transcript extracted and FAISS vector index ready! Now ask questions below.";
+                status.className = "status success";
+                return true;
+
+            } catch (error) {
+                infoBox.style.display = "none";
+                status.textContent = error.message;
+                status.className = "status error";
+                return false;
+            } finally {
+                loadBtn.disabled = false;
+            }
+        }
+
+        // Ask a question
+        async function askQuestion() {
+            const query = document.getElementById("question").value.trim();
+            const url = document.getElementById("videoUrl").value.trim();
+            const answer = document.getElementById("answer");
+            const status = document.getElementById("status");
+            const button = document.getElementById("askButton");
+
+            if (!query) {
+                status.textContent = "Please enter a question.";
+                status.className = "status error";
+                return;
+            }
+
+            button.disabled = true;
+            answer.textContent = "Generating your answer from the transcript...";
+            status.textContent = "Retrieving relevant video chunks and querying Gemini...";
+            status.className = "status loading";
+
+            try {
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        query: query,
+                        url: url
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Request failed.");
+                }
+
+                // Display formatted Markdown
+                answer.innerHTML = renderAnswer(data.result);
+                status.textContent = `Response time: ${data.response_time_seconds} seconds (Video ID: ${data.video_id || "Active"})`;
+                status.className = "status";
+
+            } catch (error) {
+                answer.textContent = "Unable to generate an answer.";
+                status.textContent = error.message;
+                status.className = "status error";
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        // Rebuild FAISS index
+        async function rebuildIndex() {
+            const status = document.getElementById("status");
+            const button = document.getElementById("rebuildButton");
+            const askButton = document.getElementById("askButton");
+
+            button.disabled = true;
+            askButton.disabled = true;
+
+            status.textContent = "Rebuilding the FAISS vector index for the video. Please wait...";
+            status.className = "status loading";
+
+            try {
+                const response = await fetch("/rebuild", { method: "POST" });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Rebuild failed.");
+                }
+
+                status.textContent = data.message;
+                status.className = "status success";
+
+            } catch (error) {
+                status.textContent = error.message;
+                status.className = "status error";
+            } finally {
+                button.disabled = false;
+                askButton.disabled = false;
+            }
+        }
+
+        // Clear question and answer
+        function clearAnswer() {
+            document.getElementById("question").value = "";
+            document.getElementById("answer").textContent = "Enter a YouTube URL above and ask your question to see the AI answer here.";
+            document.getElementById("status").textContent = "";
+            document.getElementById("status").className = "status";
+        }
+
+        // Ctrl + Enter submits the question
+        document.getElementById("question").addEventListener("keydown", event => {
+            if (event.ctrlKey && event.key === "Enter") {
+                askQuestion();
+            }
+        });
+
+        // Enter key on URL input triggers loadVideo
+        document.getElementById("videoUrl").addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                loadVideo();
+            }
+        });
+
+    </script>
+
+</body>
+</html>

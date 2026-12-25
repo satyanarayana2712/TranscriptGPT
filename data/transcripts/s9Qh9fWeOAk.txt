@@ -1,0 +1,629 @@
+[00:00] If you want to level up from a junior
+[00:02] developer to a senior engineer or land a
+[00:04] high paying job at a big tech company,
+[00:06] you need to learn system design. But
+[00:07] where do you start? To master system
+[00:09] design, you first need to understand the
+[00:11] core concepts and fundamental building
+[00:13] blocks that come up when designing real
+[00:15] world systems or tackling system design
+[00:17] interview questions. In this video, I
+[00:18] will break down the 30 most important
+[00:20] system design concepts you need to know.
+[00:22] Learning these concepts helped me land
+[00:24] high paying offers from multiple big
+[00:25] tech companies. And in my 8 years as a
+[00:27] software engineer, I've seen them used
+[00:29] repeatedly when building and scaling
+[00:31] large scale systems. Let's get started.
+[00:34] Almost every web application that you
+[00:35] use is built on this simple yet powerful
+[00:37] concept called client server
+[00:39] architecture. Here is how it works. On
+[00:41] one side, you have a client. This could
+[00:43] be a web browser, a mobile app or any
+[00:45] other frontend application. And on the
+[00:46] other side, you have a server, a machine
+[00:49] that runs continuously waiting to handle
+[00:51] incoming request. The client sends a
+[00:53] request to store, retrieve or modify
+[00:55] data. The server receives the request,
+[00:58] processes it, performs the necessary
+[01:00] operations, and sends back a response.
+[01:02] This sounds simple, right? But there is
+[01:04] a big question. How does the client even
+[01:06] know where to find a server? A client
+[01:08] doesn't magically know where a server
+[01:10] is. It needs an address to locate and
+[01:12] communicate with it. On the internet,
+[01:14] computers identify each other using IP
+[01:16] addresses, which works like phone
+[01:18] numbers for servers. Every publicly
+[01:20] deployed server has a unique IP address.
+[01:22] Something like this. When a client wants
+[01:24] to interact with a service, it must send
+[01:26] request to the correct IP address. But
+[01:28] there's a problem. When we visit a
+[01:30] website, we don't type its IP address.
+[01:32] We just enter the website name. Right?
+[01:33] Instead of relying on hard to remember
+[01:35] IP addresses, we use something much more
+[01:37] human friendly, domain names. But we
+[01:39] need a way to map a domain name to its
+[01:41] corresponding IP address. This is where
+[01:43] DNS or domain name system comes in. It
+[01:46] maps easy to remember domain names like
+[01:48] algo masteraster.io io to their
+[01:49] corresponding IP addresses. When you
+[01:51] type algo masteraster.io into your
+[01:53] browser, your computer asks a DNS server
+[01:55] for the corresponding IP address. Once
+[01:57] the DNS server responds with the IP,
+[01:59] your browser uses it to establish a
+[02:01] connection with the server and make a
+[02:03] request. You can find the IP address of
+[02:05] any domain name using the ping command.
+[02:07] When you visit a website, your request
+[02:09] doesn't always go directly to the
+[02:10] server. Sometimes it passes through a
+[02:12] proxy or reverse proxy first. A proxy
+[02:14] server acts as a middleman between your
+[02:17] device and the internet. When you
+[02:18] request a web page, the proxy forwards
+[02:20] your request to the target server,
+[02:22] retrieves the response, and sends it
+[02:24] back to you. A proxy server hides your
+[02:26] IP address, keeping your location and
+[02:28] identity private. A reverse proxy works
+[02:30] the other way around. It intercepts the
+[02:32] client request and forwards them to the
+[02:34] back end server based on predefined
+[02:36] rules. Whenever a client communicates
+[02:38] with a server, there is always some
+[02:39] delay. One of the biggest cause of this
+[02:41] delay is physical distance. For example,
+[02:43] if our server is in New York, but a user
+[02:45] in India sends a request, the data has
+[02:48] to travel halfway across the world and
+[02:50] then the response has to make the same
+[02:52] long trip back. This roundtrip delay is
+[02:54] called latency. High latency can make
+[02:56] applications feel slow and unresponsive.
+[02:58] One way to reduce latency is by
+[03:00] deploying our service across multiple
+[03:02] data centers worldwide. This way, users
+[03:05] can connect to the nearest server
+[03:06] instead of waiting for data to travel
+[03:08] across the globe. Once a connection is
+[03:10] made, how do clients and servers
+[03:11] actually communicate? Every time you
+[03:13] visit a website, your browser and the
+[03:15] server communicate using a set of rules
+[03:17] called HTTP. That's why most URLs is
+[03:20] start with HTTP or it secure version
+[03:22] HTTPS. The client sends a request to the
+[03:24] server. This request includes a header
+[03:26] containing details like the request
+[03:28] type, browser type, and cookies and
+[03:30] sometimes a request body which carries
+[03:32] additional data like form inputs. The
+[03:34] server processes the request and
+[03:36] responds with an HTTP response either
+[03:39] returning the requested data or an error
+[03:41] message if something goes wrong. HTTP
+[03:43] has a major security flaw. It sends data
+[03:45] in plain text. Modern websites use
+[03:47] HTTPS. HTTPS encrypts all data using SSL
+[03:51] or TLS protocol ensuring that even if
+[03:53] someone intercepts the request, they
+[03:55] can't read or alter it. But clients and
+[03:57] servers don't directly exchange raw HTTP
+[03:59] requests and response. HTTP is just a
+[04:01] protocol for transferring data, but it
+[04:03] doesn't define how requests should be
+[04:05] structured, what format responses should
+[04:08] be in, or how different clients should
+[04:10] interact with the server. This is where
+[04:12] APIs or application programming
+[04:14] interfaces come in. Think of an API as a
+[04:16] middleman that allows clients to
+[04:18] communicate with servers without
+[04:20] worrying about low-level details. A
+[04:22] client sends a request to an API. The
+[04:24] API hosted on a server processes the
+[04:26] request, interacts with databases or
+[04:28] other services, and prepares a response.
+[04:30] The API sends back the response in a
+[04:32] structured format, usually JSON or XML,
+[04:35] which the client understands and can
+[04:37] display. There are different API styles
+[04:39] to serve different needs. Two of the
+[04:41] most popular ones are REST and GraphQL.
+[04:43] Just a quick note to keep this video
+[04:45] concise, I'm covering these topics at a
+[04:47] high level, but if you want to go deeper
+[04:48] and learn these topics in more detail,
+[04:50] check out my blog at
+[04:52] blog.algammaster.io. Every week I
+[04:54] publish in-depth articles on complex
+[04:56] system design topics with clear
+[04:57] explanations and real world examples.
+[05:00] Make sure to subscribe so that you don't
+[05:02] miss my new articles. Among the
+[05:03] different API styles, REST is the most
+[05:05] widely used. A REST API follows a set of
+[05:08] rules that defines how clients and
+[05:10] servers communicate over HTTP in a
+[05:12] structured way. REST is stateless. Every
+[05:15] request is independent. Everything is
+[05:17] created as a resource. For example,
+[05:18] users, orders, products. It uses
+[05:21] standard HTTP methods like get to
+[05:23] retrieve data, post to create new data,
+[05:25] put to update existing data, and delete
+[05:28] to remove data. Rest APIs are great
+[05:30] because they are simple, scalable, and
+[05:32] easy to cast, but they have limitations,
+[05:34] especially when dealing with complex
+[05:35] data retrieval. REST endpoints often
+[05:38] return more data than needed, leading to
+[05:40] inefficient network uses. To address
+[05:42] these challenges, GraphQL was introduced
+[05:44] in 2015 by Facebook. Unlike REST,
+[05:46] GraphQL lets client ask for exactly what
+[05:49] they need. Nothing more, nothing less.
+[05:50] With a REST API, if you need a user's
+[05:53] profile along with their recent post,
+[05:54] you might have to make multiple requests
+[05:56] to different endpoints. With GraphQL,
+[05:58] you can combine those requests into one
+[06:00] and fetch exactly the data you need in a
+[06:03] single query. The server responds with
+[06:05] only the requested fields. However,
+[06:07] GraphQL also comes with trade-offs. It
+[06:09] requires more processing on the server
+[06:11] side, and it isn't as easy to cast as
+[06:14] REST. Now when a client makes a request
+[06:16] they usually want to store or retrieve
+[06:18] data. But this brings up another
+[06:19] question where is the actual data
+[06:20] stored. If our application deals with
+[06:22] small amounts of data we could store it
+[06:25] as a variable or as a file and load it
+[06:27] in memory. But modern applications
+[06:29] handle massive volumes of data far more
+[06:31] than what memory can efficiently handle.
+[06:33] That's why we need a dedicated server
+[06:35] for storing and managing data. A
+[06:38] database. A database is the backbone of
+[06:40] any modern application. It ensures that
+[06:42] data is stored, retrieved and managed
+[06:44] efficiently while keeping it secure,
+[06:46] consistent and durable. When a client
+[06:48] request to store or retrieve data, the
+[06:50] server communicates with the database,
+[06:52] fetches the required information and
+[06:54] returns it to the client. But not all
+[06:56] databases are the same. In system
+[06:58] design, we typically choose between SQL
+[07:00] and NoSQL databases. SQL databases store
+[07:03] data in tables with a strict predefined
+[07:05] schema and they follow ACIT properties.
+[07:08] Because of these guarantees, SQL
+[07:09] databases are ideal for applications
+[07:11] that require strong consistency and
+[07:13] structured relationships such as banking
+[07:15] systems. NoSQL databases on the other
+[07:17] hand are designed for high scalability
+[07:19] and performance. They don't require a
+[07:20] fixed schema and use different data
+[07:22] models including key value stores,
+[07:25] document stores, graph databases, and
+[07:27] wide column stores which are optimized
+[07:29] for large scale distributed data. So,
+[07:31] which one should you use? If you need
+[07:33] structured relational data with a strong
+[07:35] consistency, SQL is the better choice.
+[07:38] If you need high scalability, flexible
+[07:39] schema, NoSQL is the better choice. Many
+[07:42] modern applications use both SQL and
+[07:43] NoSQL together. As our user base grows,
+[07:46] so does the number of requests hitting
+[07:47] our application servers. One of the
+[07:49] quickest solutions is to upgrade the
+[07:51] existing server by adding more CPU, RAM
+[07:53] or storage. This approach is called
+[07:55] vertical scaling or scaling up which
+[07:57] makes a single machine more powerful.
+[07:59] But there are some major limitations
+[08:01] with this approach. You can't keep
+[08:02] upgrading a server forever. Every
+[08:04] machine has a maximum capacity. More
+[08:06] powerful servers become exponentially
+[08:08] more expensive. If this one server
+[08:10] crashes, the entire system goes down.
+[08:12] So, while vertical scaling is a quick
+[08:13] fix, it's not a long-term solution for
+[08:15] handling high traffic and ensuring
+[08:17] system reliability. Let's look at a
+[08:19] better approach, one that makes our
+[08:21] system more scalable and fall tolerant.
+[08:23] Instead of upgrading a single server,
+[08:25] what if we add more servers to share the
+[08:27] load? This approach is called horizontal
+[08:29] scaling or scaling out where we
+[08:31] distribute the workload across multiple
+[08:32] machines. More servers is equal to more
+[08:34] capacity which means the system can
+[08:36] handle increasing traffic more
+[08:37] effectively. If one server goes down,
+[08:39] others can take over which improves
+[08:41] reliability. But horizontal scaling
+[08:44] introduces a new challenge. How do
+[08:46] clients know which server to connect to?
+[08:48] This is where a load balancer comes in.
+[08:50] A load balancer sits between clients and
+[08:52] backend servers acting as a traffic
+[08:54] manager that distributes request across
+[08:56] multiple servers. If one server crashes,
+[08:58] the load balancer automatically
+[08:59] redirects traffic to another healthy
+[09:01] server. But how does a load balancer
+[09:03] decide which server should handle the
+[09:05] next request? It is a load balancing
+[09:06] algorithm such as roundroin, least
+[09:09] connections and IP hashing. So far we
+[09:11] have talked about scaling our
+[09:12] application servers. But as traffic
+[09:14] grows, the volume of data also
+[09:16] increases. At first we can scale a
+[09:18] database vertically by adding more CPU,
+[09:20] RAM and storage similar to application
+[09:22] servers. But there is a limit of how
+[09:24] much a single machine can handle. So
+[09:26] let's explore other database scaling
+[09:28] techniques that can help manage large
+[09:29] volumes of data efficiently. One of the
+[09:32] quickest and most effective ways to
+[09:33] speed up database read queries is
+[09:35] indexing. Think of it like the index
+[09:37] page at the back of a book. Instead of
+[09:39] flipping through every page, you jump
+[09:40] directly to the relevant section. A
+[09:42] database index works the same way. It's
+[09:44] a super efficient lookup table that
+[09:46] helps the database quickly locate the
+[09:47] required data without scanning the
+[09:49] entire table. An index is stores column
+[09:51] values along with pointers to actual
+[09:53] data rows in the table. Indexes are
+[09:55] typically created on columns that are
+[09:57] frequently queried such as primary keys,
+[09:59] foreign keys, and columns frequently
+[10:01] used in rare conditions. While indexes
+[10:04] speed up reads, they slow down rights
+[10:06] since the index needs to be updated
+[10:08] whenever data changes. That's why we
+[10:10] should only index the most frequently
+[10:11] accessed columns. Indexing can
+[10:13] significantly improve read performance.
+[10:15] But what if even indexing isn't enough
+[10:17] and our single database server can't
+[10:19] handle the growing number of read
+[10:21] request? That's where our next database
+[10:23] scaling technique, replication, comes
+[10:24] in. Just like we added more application
+[10:26] servers to handle increasing traffic, we
+[10:28] can scale our database by creating
+[10:30] copies of it across multiple servers.
+[10:32] Here is how it works. We have one
+[10:34] primary database also called the primary
+[10:36] replica that handles all write
+[10:37] operations. We have multiple read
+[10:39] replicas that handle read queries.
+[10:41] Whenever data is written to primary
+[10:43] database, it gets copied to read
+[10:45] replicas so that they stay in sync.
+[10:47] Replication improves the read
+[10:48] performance since read requests are
+[10:50] spread across multiple replicas reducing
+[10:52] the load on each one. This also improves
+[10:54] availability since if the primary
+[10:56] replica fails, a read replica can take
+[10:58] over as the new primary. Replication is
+[11:00] great for scaling read heavy
+[11:02] applications. But what do we need to
+[11:04] scale right operations or store huge
+[11:05] amounts of data? Let's say our service
+[11:07] became popular. It now has millions of
+[11:09] users and our database has grown to
+[11:11] terabytes of data. A single database
+[11:13] server will eventually struggle to
+[11:15] handle all this data efficiently.
+[11:16] Instead of keeping everything in one
+[11:18] place, we split the database into
+[11:20] smaller, more manageable pieces and
+[11:22] distribute them across multiple servers.
+[11:24] This technique is called sarding. Here
+[11:26] is how it works. We divide the database
+[11:28] into smaller parts called Sards. Each
+[11:30] sard contains a subset of the total
+[11:32] data. Data is distributed based on the
+[11:34] sarding key. For example, user ID. By
+[11:36] distributing data this way, we reduce
+[11:39] database load since each SA handles only
+[11:41] a portion of queries and speed of read
+[11:43] and write performance since queries are
+[11:45] distributed across multiple SS instead
+[11:47] of hitting a single database. Singing is
+[11:49] also referred to as horizontal
+[11:50] partitioning since it splits data by
+[11:53] rows. But what if the issue isn't the
+[11:55] number of rows but rather the number of
+[11:57] columns? In such cases, we use vertical
+[11:59] partitioning where we split the database
+[12:01] by columns. Imagine we have a user table
+[12:04] that stores profile details, login
+[12:06] history, and billing information. As
+[12:09] this table grows, queries become slower
+[12:11] because the table must scan many columns
+[12:13] even when a request only needs a few
+[12:15] specific fields. To optimize this, we
+[12:17] use vertical partitioning where we split
+[12:19] user table into smaller, more focused
+[12:21] tables based on users patterns. This
+[12:23] improves query performance since each
+[12:25] request only scans relevant columns
+[12:27] instead of the entire table. It also
+[12:29] reduces unnecessary disk IO making data
+[12:31] retrieval quicker. However, no matter
+[12:33] how much we optimize the database,
+[12:35] retrieving data from disk is always
+[12:36] slower than retrieving it from memory.
+[12:38] What if we could store frequently access
+[12:40] data in memory? This is called caching.
+[12:42] Caching is used to optimize the
+[12:43] performance of a system by storing
+[12:45] frequently access data in memory instead
+[12:47] of repeatedly fetching it from database.
+[12:49] One of the most common caching
+[12:50] strategies is the cash aside pattern.
+[12:52] Here is how it works. When a user
+[12:54] requests the data, the application first
+[12:56] checks the C. If the data is in the
+[12:58] cache, it's returned instantly avoiding
+[13:00] a database call. If the data is not in
+[13:02] the C, the application retrieves it from
+[13:04] the database. It stores it in the C for
+[13:07] future request and returns it to the
+[13:08] user. Next time the same data is
+[13:10] requested, it's served directly from C,
+[13:13] making the request much faster. To
+[13:15] prevent outdated data from being served,
+[13:17] we use time to live value or TTL. Let's
+[13:19] look at next database scaling technique.
+[13:21] Most relational database use
+[13:23] normalization to store data efficiently
+[13:25] by breaking it into separate tables.
+[13:27] While this reduces redundancy, it also
+[13:29] introduces joins. When retrieving data
+[13:31] from multiple tables, the data must
+[13:33] combine them using join operations,
+[13:35] which can slow down queries as the data
+[13:37] set grows. Denormalization reduces the
+[13:39] number of joints by combining related
+[13:41] data into a single table, even if it
+[13:43] means some data gets duplicated. For
+[13:45] example, instead of keeping users and
+[13:47] orders in a separate table, we create
+[13:49] user orders table that stores user
+[13:51] details along with the latest orders.
+[13:53] Now, when retrieving a user's order
+[13:55] history, we don't need a join operation.
+[13:57] The data is already stored together
+[13:58] leading to faster queries and better
+[14:00] read performance. Denormalization is
+[14:02] often used in read heavy applications
+[14:04] where speed is more critical. But the
+[14:06] downside is it leads to increased
+[14:08] storage and more complex update request.
+[14:11] As we scale our system across multiple
+[14:13] servers, databases and data centers, we
+[14:15] enter the world of distributed systems.
+[14:18] One of the fundamental principles of
+[14:19] distributed systems is the cap theorem
+[14:21] which states that no distributed system
+[14:23] can achieve all three of the following
+[14:25] at the same time. Consistency,
+[14:27] availability, and partition tolerance.
+[14:29] Since network failures are inevitable,
+[14:31] we must choose between consistency plus
+[14:33] partition tolerance or availability plus
+[14:36] partition tolerance. If you want to
+[14:38] learn about cap theorem in more detail,
+[14:39] you can check out this article on my
+[14:41] blog called Cap theorem explained. Most
+[14:42] modern applications don't just store
+[14:44] text record. They also need to handle
+[14:46] images, videos, PDFs, and other large
+[14:49] files. Traditional databases are not
+[14:50] designed to store large unstructured
+[14:52] files efficiently. So, what's the
+[14:54] solution? We use blob storage like
+[14:56] Amazon S3. Blobs are like individual
+[14:58] files like images, videos, or documents.
+[15:01] These blobs are stored inside logical
+[15:03] containers or buckets in the cloud. Each
+[15:05] file gets a unique URL making it easy to
+[15:07] retrieve and serve over the web. There
+[15:09] are several advantages with using blob
+[15:11] storage like scalability, pay as you go
+[15:14] model, automatic replication, easy
+[15:16] access. A common use case is to stream
+[15:18] audio or video files to user
+[15:20] applications in real time. But streaming
+[15:22] the video file directly from blob
+[15:24] storage can be slow, especially if the
+[15:26] data is stored in a distant location.
+[15:28] For example, imagine you are in India
+[15:30] trying to watch a YouTube video that's
+[15:32] hosted on a server in California. Since
+[15:34] the video data has to travel across the
+[15:36] world, this could lead to buffering and
+[15:38] slow load times. A content delivery
+[15:40] network or CDN solves this problem by
+[15:42] delivering content faster to users based
+[15:44] on their location. A CDN is a global
+[15:46] network of distributed servers that work
+[15:48] together to deliver web content like
+[15:50] HTML pages, JavaScript files, images,
+[15:53] and videos to users based on their
+[15:55] geographic location. Since content is
+[15:56] served from the closest CDN server,
+[15:58] users experience faster load times with
+[16:00] minimal buffering. Let's move to the
+[16:02] next system design concept which can
+[16:04] help us build realtime applications.
+[16:06] Most web applications use HTTP which
+[16:08] follows a request response model. The
+[16:11] client sends a request. The server
+[16:12] processes the request and sends a
+[16:14] response. If the client needs new data,
+[16:16] it must send another request. This works
+[16:18] fine for static web pages but it's too
+[16:21] slow and inefficient for real-time
+[16:22] applications like live chat
+[16:24] applications, stock market dashboards or
+[16:27] online multiplayer games. With HTTP, the
+[16:29] only way to get real-time update is
+[16:31] through frequent polling, sending
+[16:33] repeated request every few seconds. But
+[16:35] polling is inefficient because it
+[16:37] increases the server load and waste
+[16:39] bandwidth. As most responses are empty
+[16:41] when there is no new data, webockets
+[16:43] solve this problem by allowing
+[16:44] continuous two-way communication between
+[16:46] the client and the server over a single
+[16:48] persistent connection. The client
+[16:50] initiates a websocket connection with
+[16:52] the server. Once established, the
+[16:54] connection remains open. The server can
+[16:55] push updates to the client at any time
+[16:58] without waiting for a request. The
+[16:59] client can also send messages instantly
+[17:01] to the server. This enables real-time
+[17:03] interactions and eliminates the need for
+[17:05] polling. Webockets enables real-time
+[17:07] communication between a client and a
+[17:08] server. But what if a server needs to
+[17:10] notify another server when an event
+[17:12] occurs? For example, when a user makes a
+[17:15] payment, the payment gateway needs to
+[17:16] notify your application instantly.
+[17:19] Instead of constantly pulling an API to
+[17:21] check if an event has occurred, web
+[17:23] hooks allow a server to send an HTTP
+[17:25] request to another server as soon as the
+[17:27] event occurs. Here is how it works. The
+[17:29] receiver, for example, your app
+[17:31] registers a web hook URL with the
+[17:33] provider. When an event occurs, the
+[17:35] provider sends a HTTP post request to
+[17:37] the web hook URL with event details.
+[17:40] This saves server resources and reduces
+[17:42] unnecessary API calls. Traditionally
+[17:44] applications were built using a
+[17:45] monolithic architecture where all
+[17:47] features are inside one large codebase.
+[17:50] This setup works fine for small
+[17:52] applications but for large scale systems
+[17:54] monoliths become hard to manage, scale
+[17:56] and deploy. The solution is to break
+[17:58] down your application into smaller
+[18:00] independent services called
+[18:01] microservices that work together. Each
+[18:04] microser handles a single responsibility
+[18:06] has its own database and logic so it can
+[18:09] scale independently. communicates with
+[18:11] other microservices using APIs or
+[18:13] message cues. This way, services can be
+[18:15] scared and deployed individually without
+[18:16] affecting the entire system. However,
+[18:18] when multiple microservices need to
+[18:20] communicate, direct API calls aren't
+[18:22] always efficient. This is where message
+[18:24] cues come in. Synchronous communication,
+[18:26] for example, waiting for immediate
+[18:28] responses doesn't scale well. A message
+[18:30] Q enables services to communicate
+[18:32] asynchronously, allowing requests to be
+[18:34] processed without blocking other
+[18:35] operations. Here is how it works. There
+[18:37] is a producer which places a message in
+[18:39] the queue. The queue temporarily host
+[18:41] the message. The consumer retrieves the
+[18:43] message and processes it. Using message
+[18:45] cues, we can decouple services and
+[18:47] improve the scalability and we can
+[18:49] prevent overload on internal services
+[18:51] within our system. But how do we prevent
+[18:53] overload for the public APIs and
+[18:55] services that we deploy? For that we use
+[18:57] rate limiting. Imagine a bot starts
+[18:59] making thousands of requests per second
+[19:01] to your website. Without restrictions,
+[19:03] this could crash your servers by
+[19:04] consuming all available resources and
+[19:06] degrade performance for legitimate
+[19:08] users. Rate limiting restricts the
+[19:10] number of requests a client can send
+[19:11] within a specific time frame. Every user
+[19:14] or IP address is assigned a request
+[19:16] kota, for example, 100 requests per
+[19:18] minute. If they exceed this limit, the
+[19:20] server blocks additional requests
+[19:21] temporarily and returns an error. There
+[19:23] are various rate limiting algorithms.
+[19:25] Some of the popular ones are fix window,
+[19:27] sliding window, and token bucket. We
+[19:29] don't need to implement our own rate
+[19:31] limiting system. This can be handled by
+[19:32] something called an API gateway. An API
+[19:34] gateway is a centralized service that
+[19:36] handles authentication, rate limiting,
+[19:38] logging, monitoring, request routing,
+[19:40] and much more. Imagine a
+[19:41] microservices-based application with
+[19:43] multiple services. Instead of exposing
+[19:45] each service directly, an API gateway
+[19:47] acts as a single entry point for all
+[19:49] client request. It routes the request to
+[19:51] the appropriate microser and the
+[19:53] response is sent back through the
+[19:54] gateway to the client. API gateway
+[19:56] simplifies API management and improves
+[19:58] the scalability and security. In
+[20:00] distributed systems, network failures
+[20:02] and service retries are common. If a
+[20:04] user accidentally refreshes a payment
+[20:06] page, the system might receive two
+[20:07] payment request instead of one. Adam
+[20:09] potency ensures that repeated request
+[20:11] produced the same result as if the
+[20:13] request was made only once. Here is how
+[20:15] it works. Each request is assigned a
+[20:17] unique ID. Before processing, the system
+[20:19] checks if the request has already been
+[20:21] handled. If yes, it ignores the
+[20:23] duplicate request. If no, it processes
+[20:25] the request normally. If you enjoyed
+[20:27] this video, I think you will love my
+[20:28] weekly newsletter where I dive deeper
+[20:30] into system design concepts with real
+[20:32] world examples. I also share articles on
+[20:34] system design interview questions and
+[20:36] tips to help you prepare for interviews.
+[20:38] You can subscribe it at
+[20:39] blog.algamaster.io. Thanks for watching
+[20:41] and I will see you in the next
