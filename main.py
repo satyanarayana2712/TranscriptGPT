@@ -235,9 +235,69 @@ def format_seconds_to_timestamp(seconds: float) -> str:
     return f"{minutes:02d}:{secs:02d}"
 
 
+def fetch_transcript_via_gemini(video_id: str) -> str:
+    """
+    Fallback when YouTube blocks cloud/datacenter IPs: pass the public YouTube URL
+    directly to Google's Gemini API (Interactions API) to generate a timestamped transcript.
+    """
+    api_key = os.getenv("GOOGLE_API_KEY")
+    if not api_key:
+        raise ValueError("GOOGLE_API_KEY is missing for Gemini YouTube URL fallback.")
+
+    from google import genai
+
+    video_url = f"https://www.youtube.com/watch?v={video_id}"
+    prompt = (
+        "Generate a complete, accurate transcript of the spoken content in this YouTube video. "
+        "Format each segment on its own line starting with a timestamp like [MM:SS] "
+        "(or [HH:MM:SS] if longer than one hour). "
+        "Return ONLY the timestamped transcript lines with no intro, outro, or markdown code fences."
+    )
+
+    preferred = os.getenv("GEMINI_VIDEO_MODEL", "gemini-4-hydrogen").strip()
+    candidates = [preferred]
+    for m in ("gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"):
+        if m and m not in candidates:
+            candidates.append(m)
+
+    client = genai.Client(
+        api_key=api_key,
+        http_options={
+            "timeout": 120_000,
+            "retry_options": {"attempts": 1},
+        },
+    )
+
+    last_err = None
+    for model_name in candidates:
+        try:
+            print(f"[Transcript] Trying Gemini YouTube URL fallback (model={model_name}) for {video_id}...")
+            interaction = client.interactions.create(
+                model=model_name,
+                input=[
+                    {"type": "text", "text": prompt},
+                    {"type": "video", "uri": video_url},
+                ],
+                store=False,
+                timeout=120.0,
+            )
+            text = (interaction.output_text or "").strip()
+            text = re.sub(r"^```[a-zA-Z]*\n?", "", text)
+            text = re.sub(r"\n?```$", "", text).strip()
+            if text:
+                print(f"[Transcript] Extracted transcript via Gemini ({model_name}) for {video_id}.")
+                return text
+        except Exception as exc:
+            last_err = exc
+            print(f"[Transcript Warning] Gemini video model '{model_name}' failed: {exc}")
+
+    raise ValueError(f"Gemini YouTube URL fallback failed: {last_err}")
+
+
 def fetch_youtube_transcript(video_id: str) -> tuple[str, list[dict]]:
     """
     Extract transcript for a YouTube video using YouTubeTranscriptApi.
+    Falls back to Gemini API native YouTube URL understanding when cloud IPs are blocked.
     Formats lines with [MM:SS] timestamps and returns (full_text, snippets).
     """
     TRANSCRIPTS_PATH.mkdir(parents=True, exist_ok=True)
@@ -250,6 +310,7 @@ def fetch_youtube_transcript(video_id: str) -> tuple[str, list[dict]]:
 
     print(f"[Transcript] Fetching transcript from YouTube for video ID: {video_id}")
 
+    gemini_fallback_text = None
     try:
         ytt_api = YouTubeTranscriptApi()
         transcript_list = ytt_api.list(video_id)
@@ -296,48 +357,56 @@ def fetch_youtube_transcript(video_id: str) -> tuple[str, list[dict]]:
             or "cloud provider" in err_lower
         )
         if is_ip_block:
-            cached_ids = sorted(p.stem for p in TRANSCRIPTS_PATH.glob("*.txt"))
-            if cached_ids:
-                sample_urls = ", ".join(f"https://www.youtube.com/watch?v={vid}" for vid in cached_ids)
-                raise ValueError(
-                    "YouTube is temporarily blocking live transcript fetches from this cloud server's IP. "
-                    f"Try one of the pre-cached demo videos instead: {sample_urls}"
+            try:
+                gemini_fallback_text = fetch_transcript_via_gemini(video_id)
+            except Exception as gemini_exc:
+                cached_ids = sorted(p.stem for p in TRANSCRIPTS_PATH.glob("*.txt"))
+                hint = (
+                    " Try one of the pre-cached demo videos instead: "
+                    + ", ".join(f"https://www.youtube.com/watch?v={vid}" for vid in cached_ids)
+                    if cached_ids
+                    else ""
                 )
+                raise ValueError(
+                    "YouTube blocked direct transcript access from this cloud server's IP, "
+                    f"and the Gemini fallback also failed ({gemini_exc}).{hint}"
+                )
+        else:
             raise ValueError(
-                "YouTube is temporarily blocking live transcript fetches from this cloud server's IP. "
-                "Please try again later or run the app locally."
+                f"Failed to extract transcript for video '{video_id}': {exc}"
             )
-        raise ValueError(
-            f"Failed to extract transcript for video '{video_id}': {exc}"
-        )
 
-    lines = []
-    snippets = []
+    if gemini_fallback_text is not None:
+        full_transcript = gemini_fallback_text
+        snippets = []
+    else:
+        lines = []
+        snippets = []
 
-    for item in data:
-        start = getattr(item, "start", 0)
-        text = getattr(item, "text", "")
-        duration = getattr(item, "duration", 0)
+        for item in data:
+            start = getattr(item, "start", 0)
+            text = getattr(item, "text", "")
+            duration = getattr(item, "duration", 0)
 
-        if not text and isinstance(item, dict):
-            start = item.get("start", 0)
-            text = item.get("text", "")
-            duration = item.get("duration", 0)
+            if not text and isinstance(item, dict):
+                start = item.get("start", 0)
+                text = item.get("text", "")
+                duration = item.get("duration", 0)
 
-        text = text.replace("\n", " ").strip()
-        if not text:
-            continue
+            text = text.replace("\n", " ").strip()
+            if not text:
+                continue
 
-        ts_str = format_seconds_to_timestamp(start)
-        lines.append(f"[{ts_str}] {text}")
-        snippets.append({
-            "timestamp": ts_str,
-            "seconds": start,
-            "text": text,
-            "duration": duration,
-        })
+            ts_str = format_seconds_to_timestamp(start)
+            lines.append(f"[{ts_str}] {text}")
+            snippets.append({
+                "timestamp": ts_str,
+                "seconds": start,
+                "text": text,
+                "duration": duration,
+            })
 
-    full_transcript = "\n".join(lines)
+        full_transcript = "\n".join(lines)
 
     if not full_transcript.strip():
         raise ValueError(

@@ -7,4 +7,5 @@ langchain-community
 langchain-text-splitters
 faiss-cpu
 langchain-google-genai
+google-genai>=3.8.0
 youtube-transcript-api
