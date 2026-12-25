@@ -289,6 +289,24 @@ def fetch_youtube_transcript(video_id: str) -> tuple[str, list[dict]]:
             f"The YouTube video (ID: {video_id}) is unavailable, private, or invalid."
         )
     except Exception as exc:
+        err_lower = str(exc).lower()
+        is_ip_block = (
+            type(exc).__name__ in ("RequestBlocked", "IpBlocked")
+            or "blocking requests from your ip" in err_lower
+            or "cloud provider" in err_lower
+        )
+        if is_ip_block:
+            cached_ids = sorted(p.stem for p in TRANSCRIPTS_PATH.glob("*.txt"))
+            if cached_ids:
+                sample_urls = ", ".join(f"https://www.youtube.com/watch?v={vid}" for vid in cached_ids)
+                raise ValueError(
+                    "YouTube is temporarily blocking live transcript fetches from this cloud server's IP. "
+                    f"Try one of the pre-cached demo videos instead: {sample_urls}"
+                )
+            raise ValueError(
+                "YouTube is temporarily blocking live transcript fetches from this cloud server's IP. "
+                "Please try again later or run the app locally."
+            )
         raise ValueError(
             f"Failed to extract transcript for video '{video_id}': {exc}"
         )
